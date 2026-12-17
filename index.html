@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>動作計測（しゃがみ込み・歩行）</title>
+<style>
+  :root {
+    --bg: #0f172a; --panel: #1e293b; --line: #334155; --text: #e2e8f0; --muted: #94a3b8;
+    --green: #22c55e; --red: #ef4444; --blue: #38bdf8; --yellow: #facc15; --accent: #38bdf8;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif; }
+  body { display: flex; flex-direction: column; }
+  header { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 10px 14px;
+    border-bottom: 1px solid var(--line); background: var(--panel); }
+  header h1 { font-size: 16px; margin: 0; font-weight: 700; }
+  .member { font-size: 14px; color: var(--muted); }
+  .member b { color: var(--text); }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .seg button { background: transparent; color: var(--muted); border: 0; padding: 8px 14px; font-size: 15px; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: #0f172a; font-weight: 700; }
+  label.small { font-size: 13px; color: var(--muted); display: inline-flex; gap: 6px; align-items: center; }
+  select { font-size: 14px; padding: 4px 6px; border-radius: 6px; }
+  main { flex: 1; position: relative; display: flex; align-items: center; justify-content: center; min-height: 0; padding: 8px; }
+  #view { max-width: 100%; max-height: 100%; background: #000; border-radius: 8px; }
+  #video { display: none; }
+  .center-msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    text-align: center; padding: 24px; color: var(--muted); font-size: 16px; line-height: 1.7; pointer-events: none; }
+  footer { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; padding: 12px;
+    border-top: 1px solid var(--line); background: var(--panel); padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+  .btn { font-size: 17px; padding: 12px 20px; border-radius: 12px; border: 1px solid var(--line);
+    background: #273449; color: var(--text); cursor: pointer; }
+  .btn.primary { background: var(--accent); color: #0f172a; border-color: var(--accent); font-weight: 700; }
+  .btn.rec { background: var(--red); border-color: var(--red); color: #fff; font-weight: 700; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .file-btn { position: relative; overflow: hidden; }
+  .file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  #status { font-size: 13px; color: var(--muted); min-width: 120px; text-align: center; }
+  /* 結果パネル */
+  #result { position: fixed; inset: 0; background: rgba(15,23,42,.97); display: none; overflow: auto; z-index: 10; }
+  #result.show { display: block; }
+  .result-inner { max-width: 980px; margin: 0 auto; padding: 18px; }
+  .result-inner h2 { margin: 4px 0 12px; font-size: 20px; }
+  .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .result-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  .card h3 { margin: 0 0 8px; font-size: 14px; color: var(--muted); font-weight: 600; }
+  .card img, .card video { width: 100%; border-radius: 8px; background: #000; display: block; }
+  table.metrics { width: 100%; border-collapse: collapse; font-size: 15px; }
+  table.metrics td { padding: 7px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.metrics td:last-child { text-align: right; font-weight: 700; white-space: nowrap; }
+  table.reps { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+  table.reps th, table.reps td { padding: 4px; border-bottom: 1px solid var(--line); text-align: right; }
+  table.reps th:first-child, table.reps td:first-child { text-align: left; }
+  .note { font-size: 12px; color: var(--muted); line-height: 1.6; margin-top: 8px; }
+  .result-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  #sendStatus { margin-top: 10px; font-size: 15px; }
+  #sendStatus.ok { color: var(--green); } #sendStatus.ng { color: var(--red); }
+</style>
+</head>
+<body>
+<header>
+  <h1>動作計測</h1>
+  <div class="seg" role="group" aria-label="計測の種類">
+    <button type="button" data-kind="squat" aria-pressed="true">しゃがみ込み</button>
+    <button type="button" data-kind="gait" aria-pressed="false">歩行</button>
+  </div>
+  <label class="small" id="targetWrap">目標の深さ
+    <select id="target">
+      <option value="20">平行より20°上</option>
+      <option value="0" selected>太ももが平行（0°）</option>
+      <option value="-10">平行より10°下</option>
+    </select>
+  </label>
+  <span class="member" id="member">カルテとつながっていません（計測とファイル保存だけできます）</span>
+</header>
+
+<main>
+  <canvas id="view" width="1280" height="720"></canvas>
+  <video id="video" playsinline muted></video>
+  <div class="center-msg" id="centerMsg">姿勢を見つけるしくみを読み込み中…（初回は数秒かかります）</div>
+</main>
+
+<footer>
+  <button type="button" class="btn primary" id="cameraBtn" disabled>カメラを開始</button>
+  <button type="button" class="btn" id="flipBtn">インカメラに切替</button>
+  <span class="btn file-btn" id="fileBtn">動画ファイルで計測<input type="file" id="fileInput" accept="video/*"></span>
+  <button type="button" class="btn rec" id="recBtn" disabled>計測スタート</button>
+  <span id="status"></span>
+</footer>
+
+<section id="result" aria-live="polite">
+  <div class="result-inner">
+    <h2 id="resultTitle">計測結果</h2>
+    <div class="result-grid">
+      <div class="card">
+        <h3 id="snapTitle">いちばん深いところ</h3>
+        <img id="resultSnap" alt="計測時の静止画（線つき）">
+        <h3 style="margin-top:12px">動画（線つき）</h3>
+        <video id="resultVideo" controls playsinline></video>
+      </div>
+      <div class="card">
+        <h3>数値</h3>
+        <table class="metrics" id="resultMetrics"></table>
+        <div id="resultReps"></div>
+        <p class="note">カメラ映像から推定した値です（目安）。カメラの向き・距離・服装で数度ずれることがあります。
+          判断は必ず動画と実際の動きで確かめてください。</p>
+      </div>
+    </div>
+    <div class="result-actions">
+      <button type="button" class="btn primary" id="sendBtn">カルテに送る</button>
+      <button type="button" class="btn" id="saveBtn">ファイルに保存</button>
+      <button type="button" class="btn" id="retakeBtn">撮り直す</button>
+      <button type="button" class="btn" id="closeBtn" style="display:none">閉じる</button>
+    </div>
+    <div id="sendStatus"></div>
+  </div>
+</section>
+
+<script type="module">
+// =====================================================================
+// 設定：このページを開いてよいカルテの場所（オリジン）を書く。
+// 例：'https://karte.example.com'。ここに無い場所からの指示は無視する。
+// =====================================================================
+const CONFIG = {
+  allowedOrigins: [
+    'http://localhost:5182', 'http://127.0.0.1:5182', // ダミーカルテ（demo-karte.html）用
+  ],
+  // カルテから返事が来るまで待つ時間（ミリ秒）
+  saveTimeoutMs: 60000,
+  // 録画の長い辺の最大ピクセル数（大きいほどきれいだがファイルが重い）
+  maxLongSide: 1280,
+};
+
+const VISION_URL = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21';
+const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
+
+const L = { NOSE: 0, LS: 11, RS: 12, LH: 23, RH: 24, LK: 25, RK: 26, LA: 27, RA: 28, LHEEL: 29, RHEEL: 30, LFI: 31, RFI: 32 };
+const BONES = [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28],[27,29],[29,31],[27,31],[28,30],[30,32],[28,32]];
+
+const $ = (id) => document.getElementById(id);
+const view = $('view'), ctx = view.getContext('2d');
+const video = $('video');
+
+const state = {
+  kind: 'squat',        // 'squat' | 'gait'
+  facing: 'environment',// 'environment'（外カメラ）| 'user'（インカメラ）
+  source: null,         // 'camera' | 'file'
+  stream: null,
+  landmarker: null,
+  lm: null,             // 直近の点（画面のピクセル座標に直したもの）
+  recording: false,
+  recorder: null, chunks: [], recStart: 0,
+  squat: null, gait: null,
+  result: null,
+  karte: { win: null, origin: null, memberId: null, memberName: null, requestId: null },
+};
+
+// ---------------------------------------------------------------------
+// 計算のための小さな関数
+// ---------------------------------------------------------------------
+const deg = (r) => (r * 180) / Math.PI;
+function angleAt(a, b, c) { // 頂点bの角度（0〜180）
+  const v1 = { x: a.x - b.x, y: a.y - b.y }, v2 = { x: c.x - b.x, y: c.y - b.y };
+  const m = Math.hypot(v1.x, v1.y) * Math.hypot(v2.x, v2.y);
+  if (!m) return 0;
+  return deg(Math.acos(Math.max(-1, Math.min(1, (v1.x * v2.x + v1.y * v2.y) / m))));
+}
+function fromVertical(top, bottom) { // 線(bottom→top)が鉛直から何度傾いているか（0〜180、向きは問わない）
+  return deg(Math.atan2(Math.abs(top.x - bottom.x), bottom.y - top.y));
+}
+const vis = (p) => (p && typeof p.visibility === 'number' ? p.visibility : 1);
+const r0 = (v) => (v == null || Number.isNaN(v) ? null : Math.round(v));
+const r1 = (v) => (v == null || Number.isNaN(v) ? null : Math.round(v * 10) / 10);
+const signed = (v) => (v == null ? '—' : `${v > 0 ? '+' : ''}${Math.round(v)}°`);
+const avg = (a) => (a.length ? a.reduce((s, v) => s + v, 0) / a.length : null);
+
+/** 横から撮ったときの1フレーム分の数値。見えている側（カメラに近い側）の脚を使う。 */
+function frameMetrics(p) {
+  const leftScore = vis(p[L.LH]) + vis(p[L.LK]) + vis(p[L.LA]);
+  const rightScore = vis(p[L.RH]) + vis(p[L.RK]) + vis(p[L.RA]);
+  const side = rightScore >= leftScore ? 'right' : 'left';
+  const S = side === 'right' ? { s: L.RS, h: L.RH, k: L.RK, a: L.RA } : { s: L.LS, h: L.LH, k: L.LK, a: L.LA };
+  const sh = p[S.s], hip = p[S.h], knee = p[S.k], ank = p[S.a];
+  // 太ももの角度：股関節がひざより上なら＋、ひざと同じ高さで0°（平行）、下なら−
+  const thigh = deg(Math.atan2(knee.y - hip.y, Math.abs(knee.x - hip.x)));
+  return {
+    side, sh, hip, knee, ank,
+    thighDeg: thigh,
+    kneeFlexDeg: 180 - angleAt(hip, knee, ank),
+    hipFlexDeg: 180 - angleAt(sh, hip, knee),
+    trunkLeanDeg: fromVertical(sh, hip),
+    shinLeanDeg: fromVertical(knee, ank),
+    leftKneeFlexDeg: 180 - angleAt(p[L.LH], p[L.LK], p[L.LA]),
+    rightKneeFlexDeg: 180 - angleAt(p[L.RH], p[L.RK], p[L.RA]),
+    confidence: Math.max(leftScore, rightScore) / 3,
+  };
+}
+
+// ---------------------------------------------------------------------
+// しゃがみ込み：回数を数え、1回ごとにいちばん深いところを記録する
+// ---------------------------------------------------------------------
+function newSquat() {
+  return { reps: [], phase: 'up', baseline: null, smooth: null, cur: null, deepestSnap: null, deepestThigh: Infinity, frames: 0 };
+}
+const SQUAT_MIN_SEC = 0.7;   // 1回とみなす最短の時間（秒）
+const SQUAT_MIN_DEPTH = 25;  // 1回とみなす最小の深さ（立った姿勢から太ももが何度下がったか）
+const DEBUG = ['localhost', '127.0.0.1'].includes(location.hostname) && new URLSearchParams(location.search).has('testVideo');
+if (DEBUG) window.__kfdebug = [];
+function updateSquat(sq, m, t) {
+  if (DEBUG) window.__kfdebug.push([Math.round(t), Math.round(m.thighDeg), +m.confidence.toFixed(2), Math.round(m.trunkLeanDeg), Math.round(m.shinLeanDeg), Math.round(m.kneeFlexDeg), sq.phase, Math.round(sq.baseline ?? -1)]);
+  if (m.confidence < 0.5) return; // 脚がよく見えていないフレームは使わない
+  // ありえない姿勢（点の読みまちがい・別の人に飛んだ）は使わない
+  if (m.trunkLeanDeg > 75 || m.shinLeanDeg > 60 || m.kneeFlexDeg > 165) return;
+  if (sq.smooth != null && Math.abs(m.thighDeg - sq.smooth) > 35) { sq.jumps = (sq.jumps || 0) + 1; if (sq.jumps < 5) return; }
+  sq.jumps = 0;
+  sq.frames++;
+  // 直近5コマの真ん中の値を使う（1コマだけの読みまちがいに引っぱられない）
+  sq.win = (sq.win || []).concat(m.thighDeg).slice(-5);
+  sq.smooth = sq.win.slice().sort((x, y) => x - y)[Math.floor(sq.win.length / 2)];
+  const th = sq.smooth;
+  if (sq.phase === 'up') {
+    // 立っているときの太もも角度を「基準」として覚える（ゆっくり追いかける）
+    sq.baseline = sq.baseline == null ? th : Math.max(th, sq.baseline * 0.98 + th * 0.02);
+    if (th < sq.baseline - 20) {
+      sq.phase = 'down';
+      sq.cur = { start: t, minThigh: th, bottom: { ...pick(m), thighDeg: th }, maxKneeFlex: m.kneeFlexDeg, snap: null };
+    }
+  } else {
+    const c = sq.cur;
+    c.maxKneeFlex = Math.max(c.maxKneeFlex, m.kneeFlexDeg);
+    if (th < c.minThigh) {
+      c.minThigh = th;
+      c.bottom = { ...pick(m), thighDeg: th, t };
+      c.snap = copyFrame();
+    }
+    if (th > sq.baseline - 8) {
+      // 立ち上がった＝1回。ただし短すぎる・浅すぎる動きは点の読みまちがいとして数えない
+      const depth = sq.baseline - c.minThigh;
+      if (t - c.start < SQUAT_MIN_SEC * 1000 || depth < SQUAT_MIN_DEPTH) { sq.phase = 'up'; sq.cur = null; return; }
+      const rep = {
+        no: sq.reps.length + 1,
+        thighDeg: r1(c.minThigh),
+        kneeFlexDeg: r0(c.maxKneeFlex),
+        hipFlexDeg: r0(c.bottom.hipFlexDeg),
+        trunkLeanDeg: r0(c.bottom.trunkLeanDeg),
+        shinLeanDeg: r0(c.bottom.shinLeanDeg),
+        durationSec: r1((t - c.start) / 1000),
+        side: c.bottom.side,
+      };
+      sq.reps.push(rep);
+      if (c.minThigh < sq.deepestThigh && c.snap) { sq.deepestThigh = c.minThigh; sq.deepestSnap = c.snap; }
+      sq.phase = 'up'; sq.cur = null;
+    }
+  }
+}
+const pick = (m) => ({ side: m.side, hipFlexDeg: m.hipFlexDeg, trunkLeanDeg: m.trunkLeanDeg, shinLeanDeg: m.shinLeanDeg, kneeFlexDeg: m.kneeFlexDeg });
+
+function summarizeSquat(sq, target) {
+  const reps = sq.reps;
+  if (!reps.length) return null;
+  const deepest = reps.reduce((a, b) => (b.thighDeg < a.thighDeg ? b : a));
+  const sideJa = deepest.side === 'right' ? '右' : '左';
+  const metrics = {
+    reps: reps.length,
+    side: deepest.side,
+    targetThighDeg: target,
+    deepestThighDeg: deepest.thighDeg,
+    averageThighDeg: r1(avg(reps.map((r) => r.thighDeg))),
+    maxKneeFlexDeg: Math.max(...reps.map((r) => r.kneeFlexDeg)),
+    trunkLeanAtDeepestDeg: deepest.trunkLeanDeg,
+    shinLeanAtDeepestDeg: deepest.shinLeanDeg,
+    hipFlexAtDeepestDeg: deepest.hipFlexDeg,
+    reachedTargetReps: reps.filter((r) => r.thighDeg <= target).length,
+  };
+  const gap = deepest.thighDeg - target;
+  const gapText = gap <= 0 ? '目標に届いた' : `目標まであと${Math.round(gap)}°`;
+  const rows = [
+    ['回数', `${metrics.reps}回（${sideJa}側から撮影）`],
+    ['いちばん深い太もも角度', `${signed(deepest.thighDeg)}（${gapText}）`],
+    ['太もも角度の平均', signed(metrics.averageThighDeg)],
+    ['目標に届いた回数', `${metrics.reachedTargetReps} / ${metrics.reps}回（目標 ${signed(target)}）`],
+    ['ひざの曲がり（最大）', `${metrics.maxKneeFlexDeg}°`],
+    ['体幹の前傾（いちばん深いとき）', `${metrics.trunkLeanAtDeepestDeg}°`],
+    ['すねの前傾（いちばん深いとき）', `${metrics.shinLeanAtDeepestDeg}°`],
+    ['股関節の曲がり（いちばん深いとき）', `${metrics.hipFlexAtDeepestDeg}°`],
+  ];
+  const text = [`【しゃがみ込み】${sideJa}側面・${metrics.reps}回`, ...rows.slice(1).map(([k, v]) => `${k}：${v}`),
+    '太もも角度は 平行＝0°、平行より上が＋、下が−。', '※カメラ映像からの推定値（目安）'].join('\n');
+  return { metrics, rows, reps, text };
+}
+
+// ---------------------------------------------------------------------
+// 歩行：足首の上下から接地を見つけ、歩数・歩行率・左右差を出す
+// ---------------------------------------------------------------------
+function newGait() { return { samples: [], start: null, snapAt: null, snap: null }; }
+function updateGait(g, p, m, t) {
+  if (g.start == null) g.start = t;
+  g.samples.push({ t, la: p[L.LA].y, ra: p[L.RA].y, lk: m.leftKneeFlexDeg, rk: m.rightKneeFlexDeg, trunk: m.trunkLeanDeg, side: m.side });
+  if (!g.snap && t - g.start > 1500) g.snap = copyFrame();
+}
+function heelStrikes(samples, key) {
+  if (samples.length < 5) return [];
+  const raw = samples.map((s) => s[key]);
+  const y = raw.map((_, i) => avg(raw.slice(Math.max(0, i - 2), i + 1)));
+  const min = Math.min(...y), max = Math.max(...y), range = max - min;
+  if (range < 4) return []; // ピクセル。足がほとんど動いていない
+  const th = min + range * 0.75;
+  const out = []; let last = -Infinity;
+  for (let i = 1; i < y.length - 1; i++) {
+    if (y[i] >= y[i - 1] && y[i] >= y[i + 1] && y[i] >= th && samples[i].t - last >= 300) {
+      out.push(samples[i].t); last = samples[i].t;
+    }
+  }
+  return out;
+}
+function summarizeGait(g) {
+  const s = g.samples;
+  if (s.length < 10) return null;
+  const left = heelStrikes(s, 'la'), right = heelStrikes(s, 'ra');
+  const durationSec = (s[s.length - 1].t - s[0].t) / 1000;
+  const steps = left.length + right.length;
+  const strides = (a) => a.slice(1).map((v, i) => (v - a[i]) / 1000).filter((d) => d > 0.4 && d < 2.5);
+  const ls = strides(left), rs = strides(right);
+  const lAvg = avg(ls), rAvg = avg(rs);
+  const symmetry = lAvg && rAvg ? Math.min(lAvg, rAvg) / Math.max(lAvg, rAvg) : null;
+  const allStrikes = [...left, ...right].sort((a, b) => a - b);
+  const walkSec = allStrikes.length > 1 ? (allStrikes[allStrikes.length - 1] - allStrikes[0]) / 1000 : null;
+  const cadence = walkSec && walkSec > 1 ? ((allStrikes.length - 1) / walkSec) * 60 : null;
+  const sideCount = s.filter((x) => x.side === 'right').length;
+  const side = sideCount >= s.length / 2 ? 'right' : 'left';
+  const metrics = {
+    durationSec: r1(durationSec),
+    steps,
+    cadenceStepsPerMin: r0(cadence),
+    leftStrideSec: lAvg != null ? Math.round(lAvg * 100) / 100 : null,
+    rightStrideSec: rAvg != null ? Math.round(rAvg * 100) / 100 : null,
+    strideSymmetry: symmetry != null ? Math.round(symmetry * 100) / 100 : null,
+    leftKneeFlexMaxDeg: r0(Math.max(...s.map((x) => x.lk))),
+    rightKneeFlexMaxDeg: r0(Math.max(...s.map((x) => x.rk))),
+    trunkLeanAvgDeg: r0(avg(s.map((x) => x.trunk))),
+    side,
+  };
+  const sideJa = side === 'right' ? '右' : '左';
+  const rows = [
+    ['計測時間', `${metrics.durationSec}秒（${sideJa}側から撮影）`],
+    ['歩数（見つかった接地）', `${steps}歩`],
+    ['歩行率', metrics.cadenceStepsPerMin != null ? `${metrics.cadenceStepsPerMin}歩/分` : '—（歩数が足りません）'],
+    ['1周期の時間（左 / 右）', `${metrics.leftStrideSec ?? '—'}秒 / ${metrics.rightStrideSec ?? '—'}秒`],
+    ['左右のそろい具合', metrics.strideSymmetry != null ? `${metrics.strideSymmetry}（1.0で左右同じ）` : '—'],
+    ['ひざの曲がり 最大（左 / 右）', `${metrics.leftKneeFlexMaxDeg}° / ${metrics.rightKneeFlexMaxDeg}°`],
+    ['体幹の前傾（平均）', `${metrics.trunkLeanAvgDeg}°`],
+  ];
+  const text = ['【歩行】' + `${sideJa}側面・${metrics.durationSec}秒`, ...rows.slice(1).map(([k, v]) => `${k}：${v}`),
+    '※カメラ映像からの推定値（目安）。カメラから遠い側の脚は隠れやすく、値がずれやすい。'].join('\n');
+  return { metrics, rows, reps: null, text };
+}
+
+// ---------------------------------------------------------------------
+// 描画：映像と線を1枚のキャンバスにかく（録画にも線が入る）
+// ---------------------------------------------------------------------
+function fitCanvas(vw, vh) {
+  const scale = Math.min(1, CONFIG.maxLongSide / Math.max(vw, vh));
+  const w = Math.round(vw * scale), h = Math.round(vh * scale);
+  if (view.width !== w || view.height !== h) { view.width = w; view.height = h; }
+}
+function copyFrame() {
+  const c = document.createElement('canvas');
+  c.width = view.width; c.height = view.height;
+  c.getContext('2d').drawImage(view, 0, 0);
+  return c;
+}
+function drawLine(a, b, color, width, dash) {
+  ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round';
+  if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.restore();
+}
+function dot(p, color, r) { ctx.save(); ctx.fillStyle = color; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+function text(str, x, y, color, size, align = 'left', weight = 700) {
+  ctx.save(); ctx.font = `${weight} ${size}px -apple-system, "Hiragino Sans", sans-serif`; ctx.textAlign = align;
+  ctx.lineWidth = Math.max(3, size / 5); ctx.strokeStyle = 'rgba(15,23,42,.9)'; ctx.strokeText(str, x, y);
+  ctx.fillStyle = color; ctx.fillText(str, x, y); ctx.restore();
+}
+
+function draw(p, m) {
+  const W = view.width, H = view.height, u = Math.max(W, H) / 900; // 文字や線の太さの単位
+  ctx.save();
+  if (state.source === 'camera' && state.facing === 'user') { ctx.translate(W, 0); ctx.scale(-1, 1); }
+  ctx.drawImage(video, 0, 0, W, H);
+  ctx.restore();
+  if (!p || !m) {
+    text('人が見つかりません。全身（頭から足先まで）が入るようにしてください', W / 2, H - 24 * u, '#fde68a', 20 * u, 'center');
+    return;
+  }
+  // うすい骨格
+  for (const [a, b] of BONES) drawLine(p[a], p[b], 'rgba(226,232,240,.35)', 2 * u);
+  if (state.kind === 'squat') drawSquatHud(m, u); else drawGaitHud(p, m, u);
+}
+
+function drawSquatHud(m, u) {
+  const W = view.width;
+  const target = Number($('target').value);
+  const len = Math.hypot(m.knee.x - m.hip.x, m.knee.y - m.hip.y);
+  const dir = m.knee.x >= m.hip.x ? 1 : -1;
+  // 青：ひざの高さ（水平の破線）
+  drawLine({ x: m.knee.x - len * 1.3, y: m.knee.y }, { x: m.knee.x + len * 1.3, y: m.knee.y }, 'rgba(56,189,248,.9)', 2 * u, [8 * u, 8 * u]);
+  // 赤：目標の深さの太もも
+  const tr = (target * Math.PI) / 180;
+  // 目標角度：＋は股関節がひざより上 → 線の先（ひざ側）は股関節より下に来る
+  const tgt = { x: m.hip.x + dir * len * Math.cos(tr), y: m.hip.y + len * Math.sin(tr) };
+  drawLine(m.hip, tgt, 'rgba(239,68,68,.95)', 5 * u);
+  // 黄：体幹、緑：すね
+  drawLine(m.sh, m.hip, 'rgba(250,204,21,.95)', 4 * u);
+  drawLine(m.knee, m.ank, 'rgba(34,197,94,.95)', 6 * u);
+  // 緑：いまの太もも（深さが目標に届くと太く光る）
+  const reached = m.thighDeg <= target;
+  drawLine(m.hip, m.knee, reached ? '#4ade80' : '#22c55e', (reached ? 10 : 7) * u);
+  dot(m.hip, '#22c55e', 8 * u); dot(m.knee, '#e2e8f0', 6 * u); dot(m.ank, '#e2e8f0', 6 * u);
+  text(`ひざ ${Math.round(m.kneeFlexDeg)}°`, m.knee.x + dir * 14 * u, m.knee.y - 12 * u, '#e2e8f0', 18 * u, dir > 0 ? 'left' : 'right');
+  text(`体幹 ${Math.round(m.trunkLeanDeg)}°`, m.sh.x - dir * 14 * u, m.sh.y, '#fde68a', 18 * u, dir > 0 ? 'right' : 'left');
+
+  // 上の帯
+  ctx.save(); ctx.fillStyle = 'rgba(15,23,42,.72)'; ctx.fillRect(0, 0, W, 78 * u); ctx.restore();
+  const sq = state.squat;
+  const reps = sq ? sq.reps.length : 0;
+  const inRep = sq && sq.phase === 'down';
+  text(state.recording ? (inRep ? `${reps + 1}回目` : `${reps}回`) : '待機中', 20 * u, 40 * u, '#e2e8f0', 30 * u);
+  text(state.recording ? (inRep ? 'しゃがんでいる' : '回数') : '「計測スタート」で数えます', 20 * u, 64 * u, '#94a3b8', 14 * u, 'left', 500);
+  const th = sq && sq.smooth != null && state.recording ? sq.smooth : m.thighDeg;
+  text(`いま ${signed(th)}`, W / 2, 40 * u, '#4ade80', 30 * u, 'center');
+  text(th > 0 ? '太ももは平行より上' : '太ももは平行より下', W / 2, 64 * u, '#86efac', 14 * u, 'center', 500);
+  text(`目標 ${signed(target)}`, W - 20 * u, 40 * u, '#f87171', 30 * u, 'right');
+  const best = sq && sq.reps.length ? Math.min(...sq.reps.map((r) => r.thighDeg)) : null;
+  text(best != null ? `いちばん深い ${signed(best)}` : '平行＝0°', W - 20 * u, 64 * u, '#fca5a5', 14 * u, 'right', 500);
+  // 下の説明
+  const H = view.height;
+  ctx.save(); ctx.fillStyle = 'rgba(15,23,42,.6)'; ctx.fillRect(0, H - 30 * u, W, 30 * u); ctx.restore();
+  text('緑＝太もも　赤＝目標の深さ　青＝ひざの高さ　黄＝体幹', 14 * u, H - 9 * u, '#e2e8f0', 14 * u, 'left', 500);
+}
+
+function drawGaitHud(p, m, u) {
+  const W = view.width, H = view.height;
+  drawLine(p[L.LH], p[L.LK], '#a78bfa', 5 * u); drawLine(p[L.LK], p[L.LA], '#a78bfa', 5 * u);
+  drawLine(p[L.RH], p[L.RK], '#22c55e', 5 * u); drawLine(p[L.RK], p[L.RA], '#22c55e', 5 * u);
+  drawLine(m.sh, m.hip, 'rgba(250,204,21,.95)', 4 * u);
+  drawLine(m.hip, { x: m.hip.x, y: m.hip.y - Math.abs(m.hip.y - m.sh.y) * 1.2 }, 'rgba(226,232,240,.5)', 2 * u, [6 * u, 6 * u]);
+  ctx.save(); ctx.fillStyle = 'rgba(15,23,42,.72)'; ctx.fillRect(0, 0, W, 78 * u); ctx.restore();
+  const g = state.gait;
+  let steps = 0, secs = 0;
+  if (g && g.samples.length > 5) {
+    steps = heelStrikes(g.samples, 'la').length + heelStrikes(g.samples, 'ra').length;
+    secs = (g.samples[g.samples.length - 1].t - g.samples[0].t) / 1000;
+  }
+  text(state.recording ? `${steps}歩` : '待機中', 20 * u, 40 * u, '#e2e8f0', 30 * u);
+  text(state.recording ? `${secs.toFixed(1)}秒` : '「計測スタート」で記録します', 20 * u, 64 * u, '#94a3b8', 14 * u, 'left', 500);
+  text(`ひざ 左${Math.round(m.leftKneeFlexDeg)}° / 右${Math.round(m.rightKneeFlexDeg)}°`, W / 2, 40 * u, '#e2e8f0', 26 * u, 'center');
+  text(`体幹 ${Math.round(m.trunkLeanDeg)}°`, W - 20 * u, 40 * u, '#fde68a', 26 * u, 'right');
+  ctx.save(); ctx.fillStyle = 'rgba(15,23,42,.6)'; ctx.fillRect(0, H - 30 * u, W, 30 * u); ctx.restore();
+  text('紫＝左脚　緑＝右脚　黄＝体幹（破線＝まっすぐ）　カメラの前を横切るように歩く', 14 * u, H - 9 * u, '#e2e8f0', 14 * u, 'left', 500);
+}
+
+// ---------------------------------------------------------------------
+// 毎フレームの処理
+// ---------------------------------------------------------------------
+let lastDetectTs = 0;
+/** 1フレーム分：点を見つけ、数値を出し、記録し、かく。tMs はそのフレームの時刻（ミリ秒）。 */
+function processFrame(tMs) {
+  fitCanvas(video.videoWidth, video.videoHeight);
+  const W = view.width, H = view.height;
+  let p = null, m = null;
+  try {
+    // 姿勢を見つけるしくみには、必ず増えていく時刻を渡す
+    lastDetectTs = Math.max(lastDetectTs + 1, Math.round(performance.now()));
+    const res = state.landmarker.detectForVideo(video, lastDetectTs);
+    const raw = res.landmarks && res.landmarks[0];
+    if (raw) {
+      const mirror = state.source === 'camera' && state.facing === 'user';
+      p = raw.map((q) => ({ x: (mirror ? 1 - q.x : q.x) * W, y: q.y * H, visibility: q.visibility }));
+      m = frameMetrics(p);
+    }
+  } catch (e) { console.warn(e); }
+  state.lm = p;
+  if (state.recording && p && m) {
+    if (state.kind === 'squat') updateSquat(state.squat, m, tMs); else updateGait(state.gait, p, m, tMs);
+  }
+  draw(p, m);
+}
+
+// カメラ：画面の更新に合わせて毎回処理する
+function loop() {
+  requestAnimationFrame(loop);
+  if (state.source !== 'camera' || video.readyState < 2 || !state.landmarker) return;
+  processFrame(performance.now());
+}
+
+// 動画ファイル：再生にまかせず、1/30秒ずつ送って全部のコマを処理する（端末の速さで結果が変わらないように）
+let fileRun = 0;
+async function processWholeFile() {
+  const run = ++fileRun;
+  video.pause();
+  startRecording();
+  setStatus('動画を計測中…（終わると結果が出ます）');
+  const step = 1 / 30, dur = video.duration || 0;
+  for (let ct = 0; ct <= dur; ct += step) {
+    if (run !== fileRun || state.source !== 'file') return; // 途中で別の操作をした
+    await new Promise((resolve) => {
+      const done = () => { video.removeEventListener('seeked', done); resolve(); };
+      video.addEventListener('seeked', done);
+      video.currentTime = Math.min(ct, dur);
+    });
+    processFrame(ct * 1000);
+    if (state.canvasTrack && state.canvasTrack.requestFrame) state.canvasTrack.requestFrame();
+    setStatus(`動画を計測中… ${Math.min(100, Math.round((ct / dur) * 100))}%`);
+  }
+  if (state.recording) stopRecording();
+  setStatus('');
+}
+
+// ---------------------------------------------------------------------
+// カメラ・動画ファイル
+// ---------------------------------------------------------------------
+async function startCamera() {
+  stopSource();
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: state.facing, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } }, audio: false,
+    });
+    state.stream = stream; state.source = 'camera';
+    video.srcObject = stream; video.muted = true; await video.play();
+    $('centerMsg').textContent = '';
+    $('cameraBtn').textContent = 'カメラを停止';
+    $('recBtn').disabled = false;
+    setStatus(state.kind === 'squat' ? '横から全身を映してください' : '歩く方向に対して横から映してください');
+  } catch (e) {
+    $('centerMsg').textContent = 'カメラを使えませんでした。ブラウザのカメラの許可を確認してください。（' + (e.message || e) + '）';
+  }
+}
+function stopSource() {
+  fileRun++;
+  if (state.recording) stopRecording(true);
+  if (state.stream) state.stream.getTracks().forEach((t) => t.stop());
+  state.stream = null; state.source = null;
+  video.pause(); video.srcObject = null; video.removeAttribute('src'); video.load();
+  $('cameraBtn').textContent = 'カメラを開始';
+  $('recBtn').disabled = true;
+  ctx.clearRect(0, 0, view.width, view.height);
+}
+function loadFile(file) {
+  stopSource();
+  state.source = 'file';
+  video.srcObject = null; video.src = URL.createObjectURL(file); video.muted = true; video.loop = false;
+  video.onloadeddata = () => {
+    $('centerMsg').textContent = '';
+    fitCanvas(video.videoWidth, video.videoHeight);
+    processWholeFile(); // 動画ファイルは最初から最後まで自動で計測する
+  };
+}
+
+// ---------------------------------------------------------------------
+// 録画（線つきの映像）と計測
+// ---------------------------------------------------------------------
+function pickMime() {
+  if (typeof MediaRecorder === 'undefined') return null;
+  for (const t of ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm']) {
+    if (MediaRecorder.isTypeSupported(t)) return t;
+  }
+  return '';
+}
+function startRecording() {
+  state.squat = newSquat(); state.gait = newGait(); state.result = null;
+  state.chunks = [];
+  const mime = pickMime();
+  if (mime !== null && view.captureStream) {
+    try {
+      const stream = view.captureStream(state.source === 'file' ? 0 : 30);
+      state.canvasTrack = stream.getVideoTracks()[0];
+      const rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 4_000_000 } : undefined);
+      rec.ondataavailable = (e) => { if (e.data && e.data.size) state.chunks.push(e.data); };
+      rec.start(500);
+      state.recorder = rec;
+    } catch (e) { console.warn('録画できません', e); state.recorder = null; }
+  }
+  state.recording = true; state.recStart = performance.now();
+  $('recBtn').textContent = '計測ストップ';
+  $('recBtn').classList.add('primary');
+}
+function stopRecording(discard = false) {
+  state.recording = false;
+  $('recBtn').textContent = '計測スタート';
+  $('recBtn').classList.remove('primary');
+  const rec = state.recorder; state.recorder = null;
+  const finish = () => {
+    if (discard) return;
+    const type = (rec && rec.mimeType) || 'video/mp4';
+    const blob = state.chunks.length ? new Blob(state.chunks, { type: type.split(';')[0] }) : null;
+    buildResult(blob);
+  };
+  if (rec && rec.state !== 'inactive') { rec.onstop = finish; rec.stop(); } else finish();
+}
+
+async function buildResult(videoBlob) {
+  if (DEBUG) { const pre = document.createElement('pre'); pre.id = 'kfdebug'; pre.hidden = true;
+    pre.textContent = window.__kfdebug.map((r) => r.join(',')).join('\n'); document.body.appendChild(pre); }
+  const kind = state.kind;
+  const target = Number($('target').value);
+  const sum = kind === 'squat' ? summarizeSquat(state.squat, target) : summarizeGait(state.gait);
+  if (!sum) {
+    setStatus(kind === 'squat' ? 'しゃがみ込みを1回も数えられませんでした。横から全身が入るようにして、もう一度。' : '歩行のデータが足りません。もう少し長く歩いてください。');
+    return;
+  }
+  const snapCanvas = kind === 'squat' ? state.squat.deepestSnap : (state.gait.snap || copyFrame());
+  const snapshot = snapCanvas ? await new Promise((r) => snapCanvas.toBlob(r, 'image/jpeg', 0.88)) : null;
+  state.result = {
+    type: 'kfmotion:result', v: 1,
+    requestId: state.karte.requestId,
+    memberId: state.karte.memberId,
+    kind,
+    kindLabel: kind === 'squat' ? 'しゃがみ込み' : '歩行',
+    recordedAt: new Date().toISOString(),
+    metrics: sum.metrics,
+    reps: sum.reps,
+    summaryText: sum.text,
+    video: videoBlob, videoType: videoBlob ? videoBlob.type : null,
+    snapshot, snapshotType: snapshot ? 'image/jpeg' : null,
+    app: { name: 'kf-karte-motion', version: '0.1' },
+  };
+  showResult(sum, snapshot, videoBlob);
+}
+
+function showResult(sum, snapshot, videoBlob) {
+  const r = state.result;
+  $('resultTitle').textContent = `計測結果：${r.kindLabel}` + (state.karte.memberName ? `（${state.karte.memberName}さん）` : '');
+  $('snapTitle').textContent = r.kind === 'squat' ? 'いちばん深いところ（線つき）' : '歩いているところ（線つき）';
+  const img = $('resultSnap'); if (snapshot) img.src = URL.createObjectURL(snapshot); else img.removeAttribute('src');
+  const v = $('resultVideo'); if (videoBlob) v.src = URL.createObjectURL(videoBlob); else v.removeAttribute('src');
+  $('resultMetrics').innerHTML = sum.rows.map(([k, val]) => `<tr><td>${k}</td><td>${val}</td></tr>`).join('');
+  $('resultReps').innerHTML = sum.reps ? `<table class="reps"><tr><th>回</th><th>太もも</th><th>ひざ</th><th>体幹</th><th>すね</th><th>秒</th></tr>` +
+    sum.reps.map((x) => `<tr><td>${x.no}回目</td><td>${signed(x.thighDeg)}</td><td>${x.kneeFlexDeg}°</td><td>${x.trunkLeanDeg}°</td><td>${x.shinLeanDeg}°</td><td>${x.durationSec}</td></tr>`).join('') + '</table>' : '';
+  const connected = !!state.karte.origin;
+  $('sendBtn').style.display = connected ? '' : 'none';
+  $('sendBtn').disabled = false;
+  $('sendStatus').textContent = connected ? '' : 'カルテから開いていないため、「ファイルに保存」だけ使えます。';
+  $('sendStatus').className = '';
+  $('closeBtn').style.display = 'none';
+  $('result').classList.add('show');
+  if (state.source === 'camera') video.pause(); // 結果を見ている間は止める
+}
+
+// ---------------------------------------------------------------------
+// カルテとのやりとり（window.postMessage）
+// ---------------------------------------------------------------------
+function karteWindow() {
+  if (window.opener && !window.opener.closed) return window.opener;
+  if (window.parent && window.parent !== window) return window.parent;
+  return null;
+}
+function originAllowed(o) { return o === location.origin || CONFIG.allowedOrigins.includes(o); }
+let pendingSave = null;
+window.addEventListener('message', (e) => {
+  if (!originAllowed(e.origin)) return;
+  const d = e.data || {};
+  if (d.type === 'kfmotion:init') {
+    state.karte = { win: e.source, origin: e.origin, memberId: d.memberId ?? null, memberName: d.memberName ?? null, requestId: d.requestId ?? null };
+    $('member').innerHTML = `カルテとつながっています：<b>${escapeHtml(d.memberName || d.memberId || '')}</b>${d.memberName ? 'さん' : ''}`;
+    if (d.kind === 'squat' || d.kind === 'gait') setKind(d.kind);
+  } else if (d.type === 'kfmotion:saved' && pendingSave && d.requestId === state.karte.requestId) {
+    pendingSave(d); pendingSave = null;
+  }
+});
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+async function sendToKarte() {
+  const k = state.karte;
+  if (!k.origin || !k.win || k.win.closed) { setSend('カルテの画面が閉じられています。「ファイルに保存」を使ってください。', false); return; }
+  $('sendBtn').disabled = true;
+  setSend('カルテに送っています…', null);
+  const reply = await new Promise((resolve) => {
+    pendingSave = resolve;
+    setTimeout(() => { if (pendingSave === resolve) { pendingSave = null; resolve({ ok: false, message: 'カルテから返事がありませんでした' }); } }, CONFIG.saveTimeoutMs);
+    k.win.postMessage(state.result, k.origin);
+  });
+  if (reply.ok) {
+    setSend('カルテに保存しました。' + (reply.message ? `（${reply.message}）` : ''), true);
+    $('closeBtn').style.display = '';
+  } else {
+    setSend('カルテに保存できませんでした：' + (reply.message || '理由不明') + '。もう一度押すか、「ファイルに保存」を使ってください。', false);
+    $('sendBtn').disabled = false;
+  }
+}
+function setSend(msg, ok) { const el = $('sendStatus'); el.textContent = msg; el.className = ok === true ? 'ok' : ok === false ? 'ng' : ''; }
+
+function saveFiles() {
+  const r = state.result; if (!r) return;
+  const stamp = r.recordedAt.slice(0, 16).replace(/[-:T]/g, '');
+  const base = `${r.kind}_${r.memberId || 'member'}_${stamp}`;
+  const dl = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
+  const { video: vb, snapshot: sb, ...rest } = r;
+  dl(new Blob([JSON.stringify(rest, null, 2)], { type: 'application/json' }), `${base}.json`);
+  if (sb) setTimeout(() => dl(sb, `${base}.jpg`), 400);
+  if (vb) setTimeout(() => dl(vb, `${base}.${vb.type.includes('mp4') ? 'mp4' : 'webm'}`), 800);
+}
+
+// ---------------------------------------------------------------------
+// 画面の操作
+// ---------------------------------------------------------------------
+function setStatus(s) { $('status').textContent = s; }
+function setKind(k) {
+  if (state.recording) stopRecording(true);
+  state.kind = k;
+  document.querySelectorAll('.seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.kind === k)));
+  $('targetWrap').style.display = k === 'squat' ? '' : 'none';
+}
+document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => setKind(b.dataset.kind)));
+$('cameraBtn').addEventListener('click', () => (state.source === 'camera' ? stopSource() : startCamera()));
+$('flipBtn').addEventListener('click', () => {
+  state.facing = state.facing === 'user' ? 'environment' : 'user';
+  $('flipBtn').textContent = state.facing === 'user' ? '外カメラに切替' : 'インカメラに切替';
+  if (state.source === 'camera') startCamera();
+});
+$('fileInput').addEventListener('change', (e) => { const f = e.target.files[0]; if (f) loadFile(f); e.target.value = ''; });
+$('recBtn').addEventListener('click', () => (state.recording ? stopRecording() : startRecording()));
+$('sendBtn').addEventListener('click', sendToKarte);
+$('saveBtn').addEventListener('click', saveFiles);
+$('retakeBtn').addEventListener('click', () => {
+  $('result').classList.remove('show');
+  if (state.source === 'camera') video.play(); else if (state.source === 'file') processWholeFile();
+  setStatus('');
+});
+$('closeBtn').addEventListener('click', () => {
+  stopSource();
+  if (window.opener) window.close();
+  else if (window.parent !== window && state.karte.origin) window.parent.postMessage({ type: 'kfmotion:close', requestId: state.karte.requestId }, state.karte.origin);
+});
+
+// ---------------------------------------------------------------------
+// はじめに：姿勢を見つけるしくみを読み込む
+// ---------------------------------------------------------------------
+(async () => {
+  try {
+    const { FilesetResolver, PoseLandmarker } = await import(`${VISION_URL}/vision_bundle.mjs`);
+    const fileset = await FilesetResolver.forVisionTasks(`${VISION_URL}/wasm`);
+    const opts = (delegate) => ({ baseOptions: { modelAssetPath: MODEL_URL, delegate }, runningMode: 'VIDEO', numPoses: 1 });
+    try { state.landmarker = await PoseLandmarker.createFromOptions(fileset, opts('GPU')); }
+    catch { state.landmarker = await PoseLandmarker.createFromOptions(fileset, opts('CPU')); }
+    $('centerMsg').textContent = '「カメラを開始」を押してください。\nしゃがみ込み・歩行とも、横から頭から足先まで入るように撮ります。';
+    $('cameraBtn').disabled = false;
+    // 試し用：このPCの中（localhost）で開いたときだけ、?testVideo=（同じ場所の動画）を自動で計測する
+    const tv = new URLSearchParams(location.search).get('testVideo');
+    if (tv && ['localhost', '127.0.0.1'].includes(location.hostname) && /^[\w\-/]+\.(mp4|mov|webm)$/.test(tv)) {
+      const blob = await fetch(tv).then((r) => r.blob());
+      loadFile(new File([blob], tv.split('/').pop(), { type: blob.type }));
+    }
+  } catch (e) {
+    $('centerMsg').textContent = '読み込みに失敗しました。インターネットにつながっているか確認してください。（' + (e.message || e) + '）';
+  }
+  requestAnimationFrame(loop);
+})();
+// カルテから開かれていたら「準備できた」と知らせる（中身は何も送らない）
+{ const w = karteWindow(); if (w) w.postMessage({ type: 'kfmotion:ready', v: 1 }, '*'); }
+</script>
+</body>
+</html>
