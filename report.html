@@ -638,6 +638,7 @@ footer{line-height:1.65}
   size:A4;
   margin:10mm;
 }
+/* 印刷の寸法は、デモの配置をそのまま0.88倍にしたもの（iPhoneの印刷は余白が大きいため） */
 @media print{
   :root{
     color-scheme:light;
@@ -650,7 +651,7 @@ footer{line-height:1.65}
     --accent:#e2620e;
     --muted:color-mix(in srgb,#2a2826 78%,#fbfaf8);
     --previous:color-mix(in srgb,#2a2826 65%,#fbfaf8);
-    --small:9pt;
+    --small:7.92pt;
   }
   *,*::before,*::after{
     -webkit-print-color-adjust:exact!important;
@@ -665,18 +666,20 @@ footer{line-height:1.65}
   }
   body{
     font-family:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif;
-    font-size:9.5pt;
+    font-size:8.36pt;
     line-height:1.43;
   }
   .tools{display:none!important}
   main{max-width:none;margin:0;padding:0}
   .page{
     width:100%;
-    min-height:274mm;
+    min-height:228mm;
+    break-inside:avoid;     /* 1ページ分をひとかたまりに。Safariが中の写真を次の紙へ動かすのを防ぐ */
+    page-break-inside:avoid;
     height:auto;
     padding:0;
     margin:0;
-    gap:2mm;
+    gap:1.76mm;
     justify-content:space-between;
     background:var(--paper);
   }
@@ -686,75 +689,75 @@ footer{line-height:1.65}
   }
   .page>*{flex:none}
   .sample{
-    font-size:9pt;
-    padding:1.1mm 2mm;
+    font-size:7.92pt;
+    padding:0.97mm 1.76mm;
     line-height:1.35;
   }
   .masthead{
-    gap:5mm;
-    padding-bottom:2mm;
+    gap:4.4mm;
+    padding-bottom:1.76mm;
   }
   .brand{
-    font-size:17pt;
-    padding-bottom:.6mm;
-    border-bottom-width:1mm;
+    font-size:14.96pt;
+    padding-bottom:0.53mm;
+    border-bottom-width:0.88mm;
   }
-  h1{font-size:16pt}
-  h2{font-size:12.5pt}
-  h3{font-size:10.5pt}
+  h1{font-size:14.08pt}
+  h2{font-size:11pt}
+  h3{font-size:9.24pt}
   .identity{
-    font-size:9pt;
-    gap:1mm 4mm;
-    margin-top:2mm;
+    font-size:7.92pt;
+    gap:0.88mm 3.52mm;
+    margin-top:1.76mm;
   }
-  .identity strong{font-size:10pt}
+  .identity strong{font-size:8.8pt}
   .identity .staff{margin-left:auto}
   .lead{
-    border-left-width:1.1mm;
-    padding-left:3mm;
+    border-left-width:0.97mm;
+    padding-left:2.64mm;
   }
   .lead h2{
-    font-size:14pt;
-    margin-bottom:1mm;
+    font-size:12.32pt;
+    margin-bottom:0.88mm;
   }
   .lead p{line-height:1.5}
-  .grid{gap:4mm}
+  .grid{gap:3.52mm}
   .points{
-    grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
   }
-  .points h3{margin-bottom:1mm}
-  .points>div+div{padding-left:4mm}
+  .points h3{margin-bottom:0.88mm}
+  .points>div+div{padding-left:3.52mm}
   .points li{line-height:1.45}
-  li+li{margin-top:.4mm}
-  .section{padding-top:2.5mm}
+  li+li{margin-top:0.35mm}
+  .section{padding-top:2.2mm}
   .section-title{
-    gap:2mm;
-    margin-bottom:2mm;
+    gap:1.76mm;
+    margin-bottom:1.76mm;
   }
   .section-title::before{
-    width:3.5mm;
-    height:.8mm;
+    width:3.08mm;
+    height:0.7mm;
   }
-  .pair{gap:2mm}
+  .pair{gap:1.76mm}
   .pair figure{
-    padding:1.3mm .6mm;
+    padding:1.14mm 0.53mm;
   }
   .pair figure.current{
-    padding-top:.8mm;
-    border-top-width:.8mm;
+    padding-top:0.7mm;
+    border-top-width:0.7mm;
   }
   .figure-title{
     display:flex;
     align-items:baseline;
     justify-content:center;
     flex-wrap:wrap;
-    gap:0 1mm;
+    gap:0 0.88mm;
     line-height:1.3;
   }
   .figure-title b{display:inline}
   .pair svg{
-    height:84mm;
-    margin:.6mm auto;
+    height:73.92mm;
+    margin:0.53mm auto;
   }
   .figure-note{
     line-height:1.3;
@@ -762,119 +765,119 @@ footer{line-height:1.65}
   }
   .figure-note b{display:inline}
   .figure-note b::after{content:"　"}
-  .measure th,.measure td{padding:1.8mm 1.5mm}
+  .measure th,.measure td{padding:1.58mm 1.32mm}
   .measure th:first-child{padding-left:0}
   .measure thead th{
-    font-size:9pt;
-    padding-block:1.1mm;
+    font-size:7.92pt;
+    padding-block:0.97mm;
   }
   .measure tbody th{line-height:1.35}
   .measure tbody th small{
-    margin-top:.5mm;
+    margin-top:0.44mm;
     line-height:1.35;
   }
-  .measure td:last-child{font-size:12.5pt}
-  .measure .unit{font-size:9pt}
+  .measure td:last-child{font-size:11pt}
+  .measure .unit{font-size:7.92pt}
   .measure .symbol{font-size:1em}
   .table-note{
-    margin-top:2mm;
+    margin-top:1.76mm;
     line-height:1.45;
   }
   .type-grid{
     grid-template-columns:minmax(0,1fr) minmax(0,1.07fr);
   }
   .type-map{
-    font-size:9pt;
-    grid-template-rows:6mm 13mm 11mm 13mm 6mm;
-    padding-inline:1mm;
+    font-size:7.92pt;
+    grid-template-rows:5.28mm 11.44mm 9.68mm 11.44mm 5.28mm;
+    padding-inline:0.88mm;
   }
   .map-node{
-    padding:1mm .5mm;
+    padding:0.88mm 0.44mm;
     line-height:1.25;
   }
-  .map-pole{padding:.6mm 1.5mm}
-  .map-axis span{padding:.5mm 1mm}
-  .map-node.center{padding:1mm}
-  .map-node .you{margin-bottom:.3mm}
+  .map-pole{padding:0.53mm 1.32mm}
+  .map-axis span{padding:0.44mm 0.88mm}
+  .map-node.center{padding:0.88mm}
+  .map-node .you{margin-bottom:0.26mm}
   .type-heading{
-    gap:2mm;
-    margin-bottom:1.3mm;
+    gap:1.76mm;
+    margin-bottom:1.14mm;
   }
-  .type-heading svg{width:14mm}
+  .type-heading svg{width:12.32mm}
   .type-heading h3{
-    font-size:11.5pt;
-    margin-bottom:.5mm;
+    font-size:10.12pt;
+    margin-bottom:0.44mm;
   }
   .type-explanation{
-    margin-bottom:1.6mm;
+    margin-bottom:1.41mm;
     line-height:1.4;
   }
-  .tendency-title{margin-bottom:.7mm}
+  .tendency-title{margin-bottom:0.62mm}
   .type-details li{
     line-height:1.4;
-    margin-top:.3mm;
+    margin-top:0.26mm;
   }
-  .chain-block{margin-top:4mm}
-  .chain{margin:1.5mm 0}
-  .chain-item{padding:1.5mm .5mm}
-  .chain-item b{font-size:10.5pt}
-  .chain-item small{margin-top:.2mm}
+  .chain-block{margin-top:3.52mm}
+  .chain{margin:1.32mm 0}
+  .chain-item{padding:1.32mm 0.44mm}
+  .chain-item b{font-size:9.24pt}
+  .chain-item small{margin-top:0.18mm}
   .chain-text{line-height:1.45}
   .motion{
     grid-template-columns:minmax(0,36fr) minmax(0,64fr);
-    gap:5mm;
+    gap:4.4mm;
   }
-  .motion h3{margin-bottom:1mm}
-  .motion .minor{margin-bottom:1mm}
-  .motion .gait-title{margin-top:3mm}
+  .motion h3{margin-bottom:0.88mm}
+  .motion .minor{margin-bottom:0.88mm}
+  .motion .gait-title{margin-top:2.64mm}
   .tags{
-    margin-top:1.5mm;
-    font-size:9pt;
-    gap:.7mm;
+    margin-top:1.32mm;
+    font-size:7.92pt;
+    gap:0.62mm;
   }
   .seca .measure td{width:25%}
   .seca .measure th,.seca .measure td{
-    padding-block:1.5mm;
+    padding-block:1.32mm;
   }
   .work{
-    margin-top:2.5mm;
-    gap:2.5mm 5mm;
+    margin-top:2.2mm;
+    gap:2.2mm 4.4mm;
   }
   .exercise{
-    gap:2.5mm;
-    padding-top:2mm;
+    gap:2.2mm;
+    padding-top:1.76mm;
     break-inside:avoid;
   }
   .exercise h3{
-    font-size:10pt;
-    margin-bottom:.7mm;
+    font-size:8.8pt;
+    margin-bottom:0.62mm;
     line-height:1.35;
   }
   .exercise p{
-    font-size:9pt;
-    margin-bottom:.7mm;
+    font-size:7.92pt;
+    margin-bottom:0.62mm;
     line-height:1.4;
   }
   .dose{
-    font-size:9.5pt;
-    padding:.3mm 1.5mm;
+    font-size:8.36pt;
+    padding:0.26mm 1.32mm;
   }
   .qr{
-    width:18mm;
-    font-size:9pt;
+    width:15.84mm;
+    font-size:7.92pt;
   }
   .next{
-    padding:3mm 4mm;
-    gap:3mm;
-    border-left-width:1.5mm;
+    padding:2.64mm 3.52mm;
+    gap:2.64mm;
+    border-left-width:1.32mm;
   }
   .next h3{
-    margin-bottom:.7mm;
-    font-size:11pt;
+    margin-bottom:0.62mm;
+    font-size:9.68pt;
   }
-  .next strong{font-size:15pt}
+  .next strong{font-size:13.2pt}
   footer{
-    font-size:9pt;
+    font-size:7.92pt;
     line-height:1.45;
   }
 }
@@ -897,7 +900,7 @@ footer{line-height:1.65}
 .panel summary{cursor:pointer;font-weight:700;padding:8px 0}
 .empty{background:var(--paper);max-width:960px;margin:auto;padding:40px}
 @media (max-width:560px){.panel .fields{grid-template-columns:minmax(0,1fr)}.panel{padding:16px}}
-@media print{.panel{display:none!important}.page.sparse{justify-content:flex-start;gap:8mm}.page.sparse .next{margin-top:auto}.photo.crop svg{height:auto;max-height:84mm;width:100%}}
+@media print{.panel{display:none!important}.page p,.page li{max-width:none;text-wrap:wrap;word-break:normal}.measure tbody th small{white-space:nowrap}.page.sparse{justify-content:flex-start;gap:7.04mm}.page.sparse .next{margin-top:auto}/* 写真は固定の枠に入れる（Safariが次の紙へ動かすのを防ぐ） */.shot,.photo.crop{position:relative;height:73.9mm}.shot{margin:.5mm auto}.shot svg,.photo.crop svg{position:absolute!important;inset:0;width:100%!important;height:100%!important;max-height:none;margin:0!important}}
 </style>
 </head>
 <body>
@@ -1052,7 +1055,33 @@ const TEXT = {
  "noStand": {
   "headline": "今日は体の動きに注目して、今の様子を記録しました",
   "summary": "今日は動いているときの体の様子を、これからの変化を比べる目安として記録しました。次回も同じ動きを試して、どこが動かしやすくなったか一緒に確かめましょう。"
- }
+ },
+ "caresNear": {
+  "neck": "横から見ると、首が少し前に出ています",
+  "trunk": "立ったときに、上半身が少し傾いています",
+  "leg": "横から見ると、脚が少し傾いています",
+  "squatDepth": "今よりもう少し、深くしゃがめそうです",
+  "squatTrunk": "しゃがむときに、上半身が少し前に倒れています",
+  "gait": "歩くときに、左右の足を出すタイミングが少し違います"
+ },
+ "caresKeep": {
+  "neck": "立つときは、今の首の位置を保ちましょう",
+  "trunk": "立つときは、今のように上半身を起こしましょう",
+  "leg": "今のように、脚をほぼまっすぐにして立ちましょう",
+  "squatDepth": "これからも、今の深さを目安にしゃがみましょう",
+  "squatTrunk": "しゃがむときは、今のように上半身を起こしましょう",
+  "gait": "今のように、左右のリズムをそろえて歩きましょう"
+ },
+ "caresFill": [
+  "次回も、今日と同じ条件で測ってみましょう",
+  "無理のない範囲で、体を動かす習慣をつけましょう",
+  "ときどき、ふだんの姿勢や動きに目を向けてみましょう"
+ ],
+ "goodsFill": [
+  "今日の測定で、今の体の様子を数字で確かめられました",
+  "今日の記録が、次回と見比べる目安になりました",
+  "これから整えたいところが、具体的に見えてきました"
+ ]
 };
 /* TEXT-END */
 const TYPE_TEXT = Object.fromEntries(Object.entries(TEXT.types || {}).map(([k, t]) => [k, { ...t, chain: CHAINS[k].map(([b, s, hit]) => ({ b, s, hit: !!hit })) }]));
@@ -1085,7 +1114,7 @@ function analyze(now, prev, pelvis) {
   const kindOf = { neck: 'stand', trunk: 'stand', leg: 'stand', squatDepth: 'squat', squatTrunk: 'squat', gait: 'gait' };
   const both = { trunk: 1, leg: 1, gait: 1 };            // 前後・左右どちらにずれても数える
   const size = (k, v) => both[k] ? Math.abs(v) : k === 'neck' ? Math.max(0, v) : v;
-  const a = read(now), b = read(prev), improved = [], goods = [], cares = [];
+  const a = read(now), b = read(prev), improved = [], goods = [], cares = [], near = [], keep = [];
   for (const k of Object.keys(a)) {
     if (a[k] === null) continue;
     const v = size(k, a[k]), L = LIMITS[k];
@@ -1097,9 +1126,10 @@ function analyze(now, prev, pelvis) {
     if (v >= L.care) {
       const dir = k === 'trunk' || k === 'leg' ? (a[k] > 0 ? 'F' : 'B') : '';
       cares.push({ k, t: k + dir, w: v / L.care });
-    }
+    } else if (v > L.good) near.push({ k, w: v / L.care });
+    else keep.push({ k });
   }
-  improved.sort((x, y) => y.w - x.w); cares.sort((x, y) => y.w - x.w);
+  improved.sort((x, y) => y.w - x.w); cares.sort((x, y) => y.w - x.w); near.sort((x, y) => y.w - x.w);
 
   let type = '';
   if (a.neck !== null && a.trunk !== null && a.leg !== null) {
@@ -1121,14 +1151,16 @@ function analyze(now, prev, pelvis) {
   };
   const plain = { headline: '今日のからだの測定結果です', summary: cares.length ? TEXT.cares[cares[0].t] + '。' : TEXT.caresNone };
   const t = !type ? TEXT.noStand : fits[type]() ? TEXT.types[type] : plain;
-  const good = [...improved.map(x => TEXT.improved[x.k]), ...goods.map(x => TEXT.goods[x.k])].slice(0, 3);
-  const care = cares.map(x => TEXT.cares[x.t]).slice(0, 3);
+  const good = [...improved.map(x => TEXT.improved[x.k]), ...goods.map(x => TEXT.goods[x.k]), ...TEXT.goodsFill].slice(0, 3); // 必ず3つ
+  // 必ず3つ：基準を超えた項目 → 少し気になる項目 → 今の良い状態を続ける提案 → どの日でも使える提案
+  const fix = [...cares.map(x => TEXT.cares[x.t]), ...near.map(x => TEXT.caresNear[x.k])];
+  const care = [...fix, ...keep.map(x => TEXT.caresKeep[x.k]), ...TEXT.caresFill].slice(0, 3);
   return {
-    type, improved: improved.length > 0,
+    type, improved: improved.length > 0, keeping: fix.length < 3,
     headline: improved.length ? `前回より、${TEXT.headlineImproved[improved[0].k]}` : t.headline,
     summary: t.summary,
-    goods: (good.length ? good : [TEXT.goodsNone]).join('\n'),
-    cares: (care.length ? care : [TEXT.caresNone]).join('\n'),
+    goods: good.join('\n'),
+    cares: care.join('\n'),
   };
 }
 const EXERCISES = [
@@ -1157,8 +1189,8 @@ const EXTRA = [
   { key:'muscle', name:'骨格筋量', unit:'kg', group:'seca' },
   { key:'fat', name:'体脂肪率', unit:'%', group:'seca' },
   { key:'phase', name:'フェーズアングル', unit:'°', group:'seca' },
-  { key:'back', name:'背中の丸まり', unit:'°', group:'posture', note:'カルテでの測定' },
-  { key:'pelvis', name:'骨盤の前への傾き', unit:'°', group:'posture', note:'カルテでの測定' },
+  { key:'back', name:'背中の丸まり（カルテ）', unit:'°', group:'posture' },
+  { key:'pelvis', name:'骨盤の前への傾き（カルテ）', unit:'°', group:'posture' },
 ];
 const CAUTION = '数値は写真・カメラ映像から推定した目安で、病気の診断ではありません。痛みやしびれが出たときは運動を止めて、担当者にご相談ください。';
 
@@ -1353,9 +1385,9 @@ function render() {
   const row = (kind, key, name, note, more) => ({ name, note, unit: '°', now: m(now[kind], key), prev: m(prev[kind], key), ...more });
   const posture = [
     ...(now.stand ? [
-      row('stand', 'neckForwardDeg', '首の前への出かた', '耳と肩を結んだ線の傾き。＋は前', { sign: true }),
-      row('stand', 'trunkLeanDeg', '上半身の傾き', '肩と股関節を結んだ線。＋は前、−は後ろ', { sign: true }),
-      row('stand', 'legLeanDeg', '脚の傾き', '股関節とくるぶしを結んだ線。＋は前、−は後ろ', { sign: true }),
+      row('stand', 'neckForwardDeg', '首の前への出かた', '耳と肩の線。＋前、−後ろ', { sign: true }),
+      row('stand', 'trunkLeanDeg', '上半身の傾き', '肩と股関節の線。＋前、−後ろ', { sign: true }),
+      row('stand', 'legLeanDeg', '脚の傾き', '股関節とくるぶしの線。＋前、−後ろ', { sign: true }),
     ] : []),
     ...extraRows('posture'),
   ];
@@ -1389,7 +1421,7 @@ function render() {
     const label = when === 'now' ? '今回' : '前回';
     return `<figure class="${when === 'now' ? 'current' : 'previous'}">
       <figcaption class="figure-title"><b>${label}</b> <time>${esc(jaDate((when === 'now' ? now : prev).stand.recordedAt))}</time></figcaption>
-      ${photoSvg(pic, 'stand', when, label + 'の横から見た姿勢')}</figure>`;
+      <div class="shot">${photoSvg(pic, 'stand', when, label + 'の横から見た姿勢')}</div></figure>`;
   };
   const sq = now.squat && now.squat.metrics;
 
@@ -1403,7 +1435,7 @@ function render() {
     ${val('headline') || val('summary') ? `<section class="lead">${val('headline') ? `<h2>${esc(val('headline'))}</h2>` : ''}<p>${esc(val('summary'))}</p></section>` : ''}
     ${goods.length || cares.length ? `<section class="grid points" aria-label="良くなったところと、これから整えたいところ">
       ${goods.length ? `<div><h3>${goodsTitle}</h3>${list(goods)}</div>` : ''}
-      ${cares.length ? `<div><h3>これから整えたいところ</h3>${list(cares, true)}</div>` : ''}</section>` : ''}
+      ${cares.length ? `<div><h3>${auto.keeping ? 'これから整えたいところ・続けたいこと' : 'これから整えたいところ'}</h3>${list(cares, true)}</div>` : ''}</section>` : ''}
     ${posture.length ? `<section class="section"><h2 class="section-title">横から見た姿勢</h2>
       <div class="grid">
         ${pics.stand.now ? `<div class="pair${pics.stand.prev ? '' : ' single'}">${fig('prev')}${fig('now')}</div>` : ''}
@@ -1415,7 +1447,7 @@ function render() {
     ${type ? `<section class="section"><h2 class="section-title">あなたの姿勢タイプ</h2>
       <div class="grid type-grid">${typeMap()}
         <div class="type-details"><div class="type-heading">${camelIcon()}<div><h3>${esc(type.name)}</h3>${tt.line ? `<p>${esc(tt.line)}</p>` : ''}</div></div>
-          <p class="minor type-explanation">骨盤の傾き（たて）と、上半身が前寄りか後ろ寄りか（よこ）で、5つのタイプに分けています。${has(val('pelvis_now')) ? '' : '骨盤の傾きは直接測っていないため、写真の角度からの推定です。'}</p>
+          <p class="minor type-explanation">骨盤の傾き（たて）と、上半身が前寄りか後ろ寄りか（よこ）の5タイプです。${has(val('pelvis_now')) ? '' : '骨盤は直接測っていないため、写真からの推定です。'}</p>
           ${tt.tendency ? `<h3 class="tendency-title">こんなこと、ありませんか？</h3>${list(tt.tendency)}` : ''}</div>
       </div></section>` : ''}
   </div>
