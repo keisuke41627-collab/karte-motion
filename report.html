@@ -909,17 +909,19 @@ footer{line-height:1.65}
   <h2>印刷の前に確かめる</h2>
   <p class="minor">線がずれていたら、下の写真の白い点を指やマウスで動かしてください。角度も自動で直ります。書いた内容はどこにも保存されません。</p>
   <p id="prevWarn" hidden style="margin-top:10px;padding:10px 12px;background:var(--tint);font-weight:700">前回の結果は、担当者が点を確かめていない数値です。点の置き方のちがいだけで「良くなった」ように見えることがあるので、そのままお客様に伝えないでください。</p>
+  <p class="minor" style="margin-top:10px"><b>見出し・ひとこと・良いところ・整えたいところ・姿勢タイプは、測った角度から自動で出しています。</b>点を動かすと一緒に変わります。書きかえた欄は、そのまま残ります。
+    <button type="button" id="resetAuto" hidden style="min-height:36px;padding:4px 12px;margin-top:6px">自動の文章に戻す</button></p>
   <div class="fields">
     <label>お名前<input name="name"></label>
     <label>担当<input name="staff"></label>
     <label class="wide">いちばん上の見出し<input name="headline"></label>
     <label class="wide">お客様へのひとこと<textarea name="summary"></textarea></label>
-    <label>良くなったところ（1行に1つ）<textarea name="goods"></textarea></label>
+    <label>良くなったところ・良いところ（1行に1つ）<textarea name="goods"></textarea></label>
     <label>これから整えたいところ（1行に1つ）<textarea name="cares"></textarea></label>
-    <label>姿勢タイプ（担当者が選ぶ）<select name="type"><option value="">載せない</option></select></label>
+    <label>姿勢タイプ（自動で選ばれます。変えられます）<select name="type"><option value="">載せない</option></select></label>
     <label>次に測る時期<input name="nextDate"></label>
-    <fieldset class="wide checks"><legend>載せる運動（担当者が選ぶ）</legend><div id="exChecks"></div></fieldset>
-    <details class="wide"><summary>カルテにある数値を入れる（体組成・背中・骨盤）</summary>
+    <fieldset class="wide checks"><legend>載せる運動（いまは仮の4つ）</legend><div id="exChecks"></div></fieldset>
+    <details class="wide"><summary>カルテにある数値を入れる（体組成は仮の数値が入っています）</summary>
       <p class="minor">入れた項目だけがチェック表に載ります。背中の丸まりと骨盤の傾きは、横からの映像では測れません。</p>
       <div class="fields" id="extraFields"></div>
     </details>
@@ -944,24 +946,191 @@ const TYPES = [
     { key:'sloth', name:'もたれナマケモノ（仮）' },
     { key:'penguin', name:'まっ平らペンギン（仮）' }
   ];
-// 説明文が決まっているタイプだけ、ここに書く（ほかのタイプは名前と位置だけ出る）
-const TYPE_TEXT = {
-  camel: {
-    line: '背中が丸まり、頭が前へ出やすいタイプ',
-    tendency: [
-    'パソコンやスマホのあと、首や肩がこりやすい',
-    '写真で見ると、顔が前に出ている気がする',
-    '長く立っていると腰が疲れる'
-  ],
-    chain: [
-    { b:'骨盤', s:'前に傾く', hit:true },
-    { b:'お腹', s:'支えがゆるむ', hit:true },
-    { b:'背中', s:'丸まる', hit:false },
-    { b:'首', s:'前に出る', hit:false }
-  ],
-    chainText: 'お腹で骨盤を支えられると、背中と首は自然に起きやすくなります。だから運動は「お腹と骨盤」から始めます。',
-  },
+// 骨盤から首までのつながり（hit＝先に整えたいところ）
+const CHAINS = {
+  ideal: [['骨盤','まっすぐ'],['お腹','支えている'],['背中','ゆるやか'],['首','まっすぐ']],
+  duck: [['骨盤','前に傾く',1],['お腹','支えがゆるむ',1],['腰','反りやすい'],['首','バランスを取る']],
+  camel: [['骨盤','前に傾く',1],['お腹','支えがゆるむ',1],['背中','丸まる'],['首','前に出る']],
+  sloth: [['骨盤','前へずれる',1],['お腹','支えがゆるむ',1],['背中','後ろへもたれる'],['首','前に出る']],
+  penguin: [['骨盤','後ろに傾く',1],['お腹','かたまりやすい',1],['背中','平らになる'],['首','前寄りになる']],
 };
+/* TEXT-BEGIN（お客様に見せる文章。Codex作成） */
+const TEXT = {
+ "types": {
+  "ideal": {
+   "headline": "耳からくるぶしまで、ほぼまっすぐに並んでいます",
+   "line": "耳と肩と脚の付け根が、くるぶしのほぼ真上です",
+   "summary": "今日の写真では、耳から肩と脚の付け根を通ってくるぶしまでが、ほぼまっすぐに並んでいます。椅子から立ったときにも、今の立ち方を思い出してみましょう。",
+   "tendency": [
+    "長く立っていると、片足に体重をかけている",
+    "座っているうちに、顔が画面に近づいている",
+    "姿勢を意識すると、肩に力が入ってしまう"
+   ],
+   "chainText": "骨盤の上にお腹と背中があり、その上に首が続きます。まずは今の骨盤の位置を保ちながら、肩の力を抜いて楽に息ができるか確かめてみましょう。"
+  },
+  "duck": {
+   "headline": "今日は胸を少し後ろに引いて、バランスをとっています",
+   "line": "骨盤が前に傾き、腰が反りやすい立ち方です",
+   "summary": "今日の写真では、横から見ると肩が脚の付け根よりも少し後ろにあります。まずはゆっくり息を吐きながら、胸の力をふっと抜いてみましょう。",
+   "tendency": [
+    "姿勢を正そうとすると、腰まで反ってしまう",
+    "鏡を見ると、胸をぐっと張っている",
+    "立っていると、お腹が前に出て見える"
+   ],
+   "chainText": "骨盤が前に傾くと、お腹が前に出て、背中や首の反り方も変わりやすくなります。まずはお腹に手を当てて、ゆっくり息を吐くところから始めましょう。"
+  },
+  "camel": {
+   "headline": "今日は頭を少し前に出して、バランスをとっています",
+   "line": "背中が丸まり、頭が前に出やすい立ち方です",
+   "summary": "今日の写真では、横から見ると耳が肩よりも少し前にあります。画面を見るときは目の高さに近づけて、頭を楽に起こせる位置を探してみましょう。",
+   "tendency": [
+    "スマホを見るときに、顔を近づけている",
+    "写真に写った自分のあごが前に出て見える",
+    "机に向かっていると、背中が丸くなる"
+   ],
+   "chainText": "骨盤が前に傾いてお腹の支えがゆるむと、背中が丸まり、首が前に出やすくなることがあります。まずはお腹をやさしく使って、骨盤を支える感覚を探してみましょう。"
+  },
+  "sloth": {
+   "headline": "今日は腰を少し前に出して、バランスをとっています",
+   "line": "腰が前に出て、上半身を後ろにあずけやすい姿勢です",
+   "summary": "今日の写真では、腰がくるぶしよりも前にあり、上半身は少し後ろに傾いています。まずは腰を少し後ろに引いて、足裏全体で楽に立てる位置を探してみましょう。",
+   "tendency": [
+    "電車を待つ間に、腰を前に突き出している",
+    "長く立つと、膝をぴんと伸ばしきっている",
+    "横から見ると、肩より腰が前に出ている"
+   ],
+   "chainText": "骨盤が前に出ると、お腹や背中の使い方と首の位置も変わりやすくなります。まずは骨盤を足の真上に近づけて、楽に立てる位置を探しましょう。"
+  },
+  "penguin": {
+   "headline": "今日は上半身を少し前に傾けて、バランスをとっています",
+   "line": "背中や腰のカーブが少なくなりやすい姿勢です",
+   "summary": "今日の写真では、横から見ると肩が脚の付け根よりも少し前にあります。まずは足裏全体で床を感じながら、上半身をゆっくり起こしてみましょう。",
+   "tendency": [
+    "立っていると、つま先に体重がかかっている",
+    "姿勢を正すと、背中をまっすぐに固めている",
+    "写真を見ると、体ごと前に傾いている"
+   ],
+   "chainText": "骨盤の傾きに合わせて、お腹の伸び方や背中のカーブが変わると、首の位置も変わります。まずは骨盤を小さく前後に動かして、楽な位置を探しましょう。"
+  }
+ },
+ "improved": {
+  "neck": "前回よりも首が前に出にくくなりました",
+  "trunk": "上半身が前回よりもまっすぐに近づきました",
+  "leg": "脚の傾きが小さくなり、まっすぐに近づきました",
+  "squatDepth": "前回よりも深くしゃがめるようになりました",
+  "squatTrunk": "しゃがむときに、上半身をより起こせるようになりました",
+  "gait": "歩くときの左右のリズムがそろってきました"
+ },
+ "goods": {
+  "neck": "首が前に出すぎず、耳が肩の近くにあります",
+  "trunk": "上半身をまっすぐに近い位置で保てています",
+  "leg": "横から見て、脚がほぼまっすぐに伸びています",
+  "squatDepth": "腰をしっかり下ろして、深くしゃがめています",
+  "squatTrunk": "上半身を起こしながらしゃがめています",
+  "gait": "左右の足がほぼ同じリズムで出ています"
+ },
+ "cares": {
+  "neck": "立っているときに、首が前に出やすい傾向があります",
+  "trunkF": "立っているときに、上半身が前に傾きやすいです",
+  "trunkB": "立っているときに、上半身が後ろに傾きやすいです",
+  "legF": "立っているときに、腰の位置が前に出やすいです",
+  "legB": "立っているときに、腰が後ろに引けやすいです",
+  "squatDepth": "無理のない範囲で、しゃがむ深さを増やしていきましょう",
+  "squatTrunk": "しゃがむときに、上半身が前に倒れやすいです",
+  "gait": "歩くときのリズムに、左右で少し違いがあります"
+ },
+ "goodsNone": "今日の測定で、これからの変化を見比べる目安ができました。",
+ "caresNone": "今の状態を大切にしながら、無理なく体を動かしていきましょう。",
+ "headlineImproved": {
+  "neck": "首が前に出にくくなりました",
+  "trunk": "上半身がまっすぐに近づきました",
+  "leg": "脚がまっすぐに近づきました",
+  "squatDepth": "深くしゃがめるようになりました",
+  "squatTrunk": "上半身を起こしてしゃがめるようになりました",
+  "gait": "歩くリズムが左右でそろってきました"
+ },
+ "noStand": {
+  "headline": "今日は体の動きに注目して、今の様子を記録しました",
+  "summary": "今日は動いているときの体の様子を、これからの変化を比べる目安として記録しました。次回も同じ動きを試して、どこが動かしやすくなったか一緒に確かめましょう。"
+ }
+};
+/* TEXT-END */
+const TYPE_TEXT = Object.fromEntries(Object.entries(TEXT.types || {}).map(([k, t]) => [k, { ...t, chain: CHAINS[k].map(([b, s, hit]) => ({ b, s, hit: !!hit })) }]));
+
+// =====================================================================
+// 自動分析：測った角度から、見出し・ひとこと・良いところ・整えたいところ・姿勢タイプを決める
+// この端末の中だけで計算する（外のAIには送らない）。
+// ★境目の数字はすべて仮。理学療法士が確かめて、ここを直す。
+// =====================================================================
+const LIMITS = {
+  neck: { good: 8, care: 12 },          // 首の前への出かた（°）
+  trunk: { good: 3, care: 5 },          // 上半身の傾き（前後どちらも・°）
+  leg: { good: 4, care: 6 },            // 脚の傾き（前後どちらも・°）
+  squatDepth: { good: 10, care: 25 },   // 太ももの角度（小さいほど深い・°）
+  squatTrunk: { good: 45, care: 55 },   // しゃがんだときの上半身の倒れ（°）
+  gait: { good: 5, care: 10 },          // 左右のリズムの差（100%からの差）
+  pelvis: { back: 5, front: 15 },       // カルテの骨盤の傾き（入っているときだけ使う・°）
+  change: 5,                            // 前回とくらべて「良くなった」と言う最小の差
+};
+/** 仮の体組成（カルテとつながるまで）。担当者が書きかえた欄は「仮」が外れる */
+const DUMMY_SECA = { muscle: [20.8, 21.4], fat: [31.2, 29.6], phase: [4.6, 4.8] };
+
+function analyze(now, prev, pelvis) {
+  const get = (o, kind, key) => { const v = o[kind] && o[kind].metrics[key]; return v === null || v === undefined || Number.isNaN(Number(v)) ? null : Number(v); };
+  const read = o => {
+    const sym = get(o, 'gait', 'strideSymmetry');
+    return { neck: get(o, 'stand', 'neckForwardDeg'), trunk: get(o, 'stand', 'trunkLeanDeg'), leg: get(o, 'stand', 'legLeanDeg'),
+      squatDepth: get(o, 'squat', 'deepestThighDeg'), squatTrunk: get(o, 'squat', 'trunkLeanAtDeepestDeg'), gait: sym === null ? null : Math.round(100 - sym * 100) };
+  };
+  const kindOf = { neck: 'stand', trunk: 'stand', leg: 'stand', squatDepth: 'squat', squatTrunk: 'squat', gait: 'gait' };
+  const both = { trunk: 1, leg: 1, gait: 1 };            // 前後・左右どちらにずれても数える
+  const size = (k, v) => both[k] ? Math.abs(v) : k === 'neck' ? Math.max(0, v) : v;
+  const a = read(now), b = read(prev), improved = [], goods = [], cares = [];
+  for (const k of Object.keys(a)) {
+    if (a[k] === null) continue;
+    const v = size(k, a[k]), L = LIMITS[k];
+    // 前回の点を担当者が確かめていないときは、変化について何も言わない
+    const usable = b[k] !== null && (kindOf[k] === 'gait' || prev[kindOf[k]].metrics.checked);
+    const diff = usable ? size(k, b[k]) - v : 0;
+    if (diff >= LIMITS.change) improved.push({ k, w: diff / LIMITS.change });
+    else if (v <= L.good && diff > -LIMITS.change) goods.push({ k, w: 0 });
+    if (v >= L.care) {
+      const dir = k === 'trunk' || k === 'leg' ? (a[k] > 0 ? 'F' : 'B') : '';
+      cares.push({ k, t: k + dir, w: v / L.care });
+    }
+  }
+  improved.sort((x, y) => y.w - x.w); cares.sort((x, y) => y.w - x.w);
+
+  let type = '';
+  if (a.neck !== null && a.trunk !== null && a.leg !== null) {
+    const N = a.neck >= LIMITS.neck.care, T = a.trunk, Lg = a.leg, tc = LIMITS.trunk.care;
+    const front = pelvis !== null && pelvis >= LIMITS.pelvis.front, back = pelvis !== null && pelvis <= LIMITS.pelvis.back;
+    if (T <= -tc) type = back || (!front && Lg >= LIMITS.leg.good) ? 'sloth' : 'duck';
+    else if (N) type = back ? 'penguin' : 'camel';
+    else if (T >= tc) type = front ? 'camel' : 'penguin';
+    else if (front) type = 'duck';
+    else if (back) type = 'penguin';
+    else if (Lg >= LIMITS.leg.care) type = 'sloth';
+    else type = 'ideal';
+  }
+  // タイプの文に書いてある姿勢が、実際の角度と合っているか（合わないときは、測った項目だけの短い文にする）
+  const fits = {
+    ideal: () => Math.abs(a.neck) < LIMITS.neck.care && Math.abs(a.leg) < LIMITS.leg.care,
+    duck: () => a.trunk <= -2, camel: () => a.neck >= 5,
+    sloth: () => a.leg >= 2 && a.trunk <= -2, penguin: () => a.trunk >= 2,
+  };
+  const plain = { headline: '今日のからだの測定結果です', summary: cares.length ? TEXT.cares[cares[0].t] + '。' : TEXT.caresNone };
+  const t = !type ? TEXT.noStand : fits[type]() ? TEXT.types[type] : plain;
+  const good = [...improved.map(x => TEXT.improved[x.k]), ...goods.map(x => TEXT.goods[x.k])].slice(0, 3);
+  const care = cares.map(x => TEXT.cares[x.t]).slice(0, 3);
+  return {
+    type, improved: improved.length > 0,
+    headline: improved.length ? `前回より、${TEXT.headlineImproved[improved[0].k]}` : t.headline,
+    summary: t.summary,
+    goods: (good.length ? good : [TEXT.goodsNone]).join('\n'),
+    cares: (care.length ? care : [TEXT.caresNone]).join('\n'),
+  };
+}
 const EXERCISES = [
     {
       name:'ドローイン',
@@ -1004,6 +1173,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const form = $('panel');
 const val = name => form.elements[name].value.trim();
 const lines = name => val(name).split('\n').map(t => t.trim()).filter(Boolean);
+const edited = new Set();   // 担当者が書きかえた欄（自動分析で上書きしない）
+let auto = null;            // いまの自動分析の結果
 let got = false;            // 結果が届いたか
 let D = null;               // 計測ページから受け取ったもの
 const R = { types: TYPES, type: { key: '' }, chain: [] }; // タイプの図で使う
@@ -1163,11 +1334,20 @@ function chain(){
 
 function extraRows(group) {
   return EXTRA.filter(x => x.group === group)
-    .map(x => ({ ...x, now: val(x.key + '_now'), prev: val(x.key + '_prev') }))
+    .map(x => ({ ...x, now: val(x.key + '_now'), prev: val(x.key + '_prev'), name: x.name + (form.elements[x.key + '_now'].dataset.dummy ? '（仮の数値）' : '') }))
     .filter(x => has(x.now));
 }
 
+/** 分析の結果を入力欄に入れる（担当者が書きかえた欄はそのまま） */
+function applyAuto() {
+  const p = val('pelvis_now');
+  auto = analyze(D.now, D.prev, p === '' ? null : Number(p));
+  for (const k of ['headline', 'summary', 'goods', 'cares', 'type']) if (!edited.has(k)) form.elements[k].value = auto[k];
+  $('resetAuto').hidden = !edited.size;
+}
+
 function render() {
+  applyAuto();
   const { now, prev, pics } = D;
   const m = (rec, key) => rec ? rec.metrics[key] : null;
   const row = (kind, key, name, note, more) => ({ name, note, unit: '°', now: m(now[kind], key), prev: m(prev[kind], key), ...more });
@@ -1188,6 +1368,7 @@ function render() {
   const gait = has(pct(now.gait)) ? [{ name: '左右のリズムのそろい', note: '100%で左右が同じ', unit: '%', now: pct(now.gait), prev: pct(prev.gait) }] : [];
   const seca = extraRows('seca');
   const goods = lines('goods'), cares = lines('cares');
+  const goodsTitle = auto.improved ? '良くなったところ・良いところ' : '良いところ';
   const ex = EXERCISES.filter((_, i) => form.elements['ex' + i].checked);
 
   const type = TYPES.find(t => t.key === val('type'));
@@ -1221,7 +1402,7 @@ function render() {
     ${head('からだの変化レポート', 1)}
     ${val('headline') || val('summary') ? `<section class="lead">${val('headline') ? `<h2>${esc(val('headline'))}</h2>` : ''}<p>${esc(val('summary'))}</p></section>` : ''}
     ${goods.length || cares.length ? `<section class="grid points" aria-label="良くなったところと、これから整えたいところ">
-      ${goods.length ? `<div><h3>良くなったところ</h3>${list(goods)}</div>` : ''}
+      ${goods.length ? `<div><h3>${goodsTitle}</h3>${list(goods)}</div>` : ''}
       ${cares.length ? `<div><h3>これから整えたいところ</h3>${list(cares, true)}</div>` : ''}</section>` : ''}
     ${posture.length ? `<section class="section"><h2 class="section-title">横から見た姿勢</h2>
       <div class="grid">
@@ -1234,7 +1415,7 @@ function render() {
     ${type ? `<section class="section"><h2 class="section-title">あなたの姿勢タイプ</h2>
       <div class="grid type-grid">${typeMap()}
         <div class="type-details"><div class="type-heading">${camelIcon()}<div><h3>${esc(type.name)}</h3>${tt.line ? `<p>${esc(tt.line)}</p>` : ''}</div></div>
-          <p class="minor type-explanation">骨盤の傾き（たて）と、上半身が前寄りか後ろ寄りか（よこ）で、5つのタイプに分けています。</p>
+          <p class="minor type-explanation">骨盤の傾き（たて）と、上半身が前寄りか後ろ寄りか（よこ）で、5つのタイプに分けています。${has(val('pelvis_now')) ? '' : '骨盤の傾きは直接測っていないため、写真の角度からの推定です。'}</p>
           ${tt.tendency ? `<h3 class="tendency-title">こんなこと、ありませんか？</h3>${list(tt.tendency)}` : ''}</div>
       </div></section>` : ''}
   </div>
@@ -1248,7 +1429,7 @@ function render() {
           ${gait.length ? `<h3 class="gait-title">歩き方</h3>${table(gait, '歩き方')}` : ''}</div>
       </div></section>` : ''}
     ${seca.length ? `<section class="section seca"><h2 class="section-title">体組成（seca）</h2>${table(seca, '体組成')}</section>` : ''}
-    ${ex.length ? `<section class="section"><h2 class="section-title">まずはこの${ex.length}つから</h2><p>毎日5〜10分を目安に。QRコードから動画を見られます。</p>
+    ${ex.length ? `<section class="section"><h2 class="section-title">まずはこの${ex.length}つから</h2><p>毎日5〜10分を目安に。<b>（運動の内容は仮です）</b></p>
       <div class="grid work">${ex.map(e => `<article class="exercise"><div class="qr">QR<br>動画</div><div><h3>${esc(e.name)}</h3><p>${esc(e.why)}</p><span class="dose">${esc(e.dose)}</span></div></article>`).join('')}</div></section>` : ''}
     <section class="next"><div><h3>次も同じ条件で測りましょう</h3><p>今日の結果とくらべます。</p></div><strong>${esc(val('nextDate'))}</strong></section>
     <footer>${esc(CAUTION)}</footer>
@@ -1288,10 +1469,16 @@ $('exChecks').innerHTML = EXERCISES.map((e, i) => `<label><input type="checkbox"
 $('extraFields').innerHTML = EXTRA.map(x => `<fieldset><legend>${esc(x.name)}（${esc(x.unit)}）</legend><div class="two"><input name="${x.key}_prev" type="number" step="0.1" placeholder="前回" aria-label="${esc(x.name)} 前回"><input name="${x.key}_now" type="number" step="0.1" placeholder="今回" aria-label="${esc(x.name)} 今回"></div></fieldset>`).join('');
 form.addEventListener('input', e => {
   if (!D) return;
+  if (['headline','summary','goods','cares','type'].includes(e.target.name)) edited.add(e.target.name);
+  const seca = /^(muscle|fat|phase)_/.exec(e.target.name || '');
+  if (seca) { // 本物の数値を入れたら「仮」を外し、もう片方の仮の数値は消す
+    for (const w of ['_now', '_prev']) { const el = form.elements[seca[1] + w]; if (el !== e.target && el.dataset.dummy) el.value = ''; delete el.dataset.dummy; }
+  }
   // 「確かめました」を計測ページに返す（次回、前回の数値として使ってよいかの目印）
   if (e.target === form.elements.checked && HOST) HOST.postMessage({ type: 'kfreport:checked', checked: e.target.checked }, location.origin);
   render();
 });
+$('resetAuto').addEventListener('click', () => { edited.clear(); if (D) render(); });
 form.addEventListener('submit', e => e.preventDefault());
 
 $('printBtn').addEventListener('click', async () => {
@@ -1320,7 +1507,10 @@ window.addEventListener('message', async e => {
   };
   D = data;
   form.elements.name.value = e.data.memberName || '';
-  form.elements.headline.value = data.prevDate ? '前回とくらべた、今日の結果です' : '今日のからだの測定結果です';
+  for (const [k, [p, n]] of Object.entries(DUMMY_SECA)) {
+    for (const [w, v] of [['_now', n], ['_prev', data.prevDate ? p : '']]) { const el = form.elements[k + w]; el.value = v; el.dataset.dummy = '1'; }
+  }
+  EXERCISES.forEach((_, i) => { form.elements['ex' + i].checked = true; });
   form.elements.nextDate.value = `${next.getFullYear()}年${next.getMonth()+1}月ごろ`;
   form.hidden = false;
   $('prevWarn').hidden = !['stand','squat'].some(k => prev[k] && !prev[k].metrics.checked);
