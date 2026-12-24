@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>からだの変化レポート</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --paper:#fbfaf8;
+  --ink:#2a2826;
+  --coal:#2f2d2b;
+  --wash:#f5f3ef;
+  --tint:#fcefe5;
+  --line:#e7e3dd;
+  --accent:#e2620e;
+  --muted:color-mix(in srgb,var(--ink) 76%,var(--paper));
+  --previous:color-mix(in srgb,var(--ink) 65%,var(--paper));
+  --small:13px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--wash);
+  color:var(--ink);
+  font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;
+  font-size:16px;
+  line-height:1.6;
+  font-variant-numeric:tabular-nums;
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+}
+button{font:inherit}
+h1,h2,h3,p,ul,ol,figure{margin:0}
+h1,h2,h3{
+  line-height:1.4;
+  font-weight:700;
+  text-wrap:balance;
+  line-break:strict;
+}
+p,li,small,figcaption{
+  line-break:strict;
+  text-wrap:pretty;
+  overflow-wrap:anywhere;
+}
+h1{font-size:1.6em;letter-spacing:.035em}
+h2{font-size:1.32em;letter-spacing:.025em}
+h3{font-size:1.08em}
+small,.minor,figcaption,.qr,.sample,.page-number,.tags,footer{
+  font-size:var(--small);
+}
+small,.minor,figcaption,footer{color:var(--muted)}
+small{display:block;font-weight:400}
+b,strong{font-weight:700}
+svg,img{display:block}
+ul,ol{padding-left:1.3em}
+li+li{margin-top:.2em}
+li::marker{color:var(--accent);font-weight:700}
+.nowrap{white-space:nowrap}
+main,.tools{max-width:960px;margin-inline:auto}
+.tools{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:16px 0;
+  font-size:var(--small);
+}
+.tools button{
+  flex:none;
+  cursor:pointer;
+  border:0;
+  border-left:5px solid var(--accent);
+  color:#fbfaf8;
+  background:var(--coal);
+  padding:12px 20px;
+  font-weight:700;
+}
+.tools button:focus-visible{
+  outline:3px solid var(--accent);
+  outline-offset:4px;
+}
+.page{
+  background:var(--paper);
+  padding:40px;
+  margin-bottom:28px;
+  display:flex;
+  flex-direction:column;
+  gap:26px;
+  min-width:0;
+}
+.page>*{min-width:0}
+.sample{
+  text-align:center;
+  background:var(--tint);
+  padding:7px 12px;
+  line-height:1.5;
+}
+.masthead{
+  display:flex;
+  align-items:center;
+  gap:22px;
+  padding-bottom:13px;
+  border-bottom:2px solid var(--ink);
+}
+.brand{
+  flex:none;
+  font-family:Arial,sans-serif;
+  font-size:1.75em;
+  font-weight:700;
+  line-height:1.1;
+  letter-spacing:-.045em;
+  border-bottom:4px solid var(--accent);
+  padding-bottom:3px;
+}
+.masthead h1{flex:1;min-width:0}
+.page-number{
+  flex:none;
+  color:var(--muted);
+  letter-spacing:.1em;
+  white-space:nowrap;
+}
+.identity{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:5px 20px;
+  margin-top:12px;
+  font-size:.94em;
+}
+.identity strong{font-size:1.1em}
+.identity span{white-space:nowrap}
+.identity .staff{margin-left:auto}
+.lead{
+  padding-left:18px;
+  border-left:5px solid var(--accent);
+}
+.lead h2{
+  font-size:1.55em;
+  letter-spacing:.01em;
+  margin-bottom:7px;
+}
+.lead p{line-height:1.7}
+.grid{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:24px;
+  align-items:center;
+}
+.grid>*{min-width:0}
+.points{
+  grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
+  align-items:start;
+}
+.points h3{margin-bottom:7px}
+.points>div+div{
+  border-left:1px solid var(--line);
+  padding-left:22px;
+}
+.points li{line-height:1.55}
+.section{
+  border-top:1px solid var(--line);
+  padding-top:18px;
+}
+.section-title{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-bottom:12px;
+}
+.section-title::before{
+  content:"";
+  width:14px;
+  height:3px;
+  background:var(--accent);
+  flex:none;
+}
+.pair{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+}
+.pair figure{
+  background:var(--wash);
+  border:1px solid var(--line);
+  text-align:center;
+  min-width:0;
+  padding:9px 4px;
+}
+.pair figure.current{
+  border-top:3px solid var(--accent);
+  padding-top:7px;
+}
+.figure-title{
+  color:var(--ink);
+  line-height:1.5;
+}
+.figure-title b{display:block}
+.figure-title time{white-space:nowrap}
+.pair svg{
+  width:100%;
+  height:440px;
+  margin:4px auto;
+}
+.figure-note{
+  min-height:3em;
+  line-height:1.5;
+}
+.figure-note b{
+  display:block;
+  color:var(--ink);
+}
+.measure{
+  width:100%;
+  border-collapse:collapse;
+  table-layout:auto;
+  font-variant-numeric:tabular-nums;
+}
+.measure th,.measure td{
+  text-align:right;
+  vertical-align:middle;
+  border-bottom:1px solid var(--line);
+  padding:10px 8px;
+}
+.measure thead th{
+  font-size:var(--small);
+  font-weight:500;
+  color:var(--muted);
+  white-space:nowrap;
+}
+.measure th:first-child{
+  text-align:left;
+  padding-left:0;
+}
+.measure tbody th{
+  font-weight:500;
+  line-height:1.45;
+}
+.measure tbody th small{
+  margin-top:3px;
+  line-height:1.45;
+}
+.measure td{
+  white-space:nowrap;
+  width:19%;
+  letter-spacing:-.015em;
+}
+.measure td:nth-child(2){color:var(--muted)}
+.measure td:last-child,.measure thead th:last-child{
+  background:var(--tint);
+  color:var(--ink);
+  font-weight:700;
+}
+.measure td:last-child{
+  font-size:1.32em;
+  line-height:1.25;
+}
+.measure .unit{
+  font-size:.79em;
+  margin-left:1px;
+}
+.measure .symbol{font-size:1em;margin:0}
+.table-note{
+  margin-top:12px;
+  line-height:1.6;
+}
+.type-grid{
+  grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);
+}
+.type-map{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-rows:32px 72px 54px 72px 32px;
+  justify-items:center;
+  align-items:center;
+  text-align:center;
+  font-size:var(--small);
+  line-height:1.35;
+  position:relative;
+  isolation:isolate;
+  background:var(--wash);
+  padding-inline:6px;
+}
+.type-map::before,.type-map::after{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  background:var(--previous);
+  opacity:.55;
+}
+.type-map::before{
+  top:12%;
+  bottom:12%;
+  left:50%;
+  width:1px;
+}
+.type-map::after{
+  top:50%;
+  left:4%;
+  right:4%;
+  height:1px;
+}
+.map-pole{
+  grid-column:1/-1;
+  background:var(--wash);
+  padding:3px 8px;
+  font-weight:500;
+}
+.map-node{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  max-width:96%;
+  padding:5px 3px;
+  background:var(--wash);
+  text-wrap:balance;
+  line-break:strict;
+}
+.map-node.me{
+  background:var(--tint);
+  outline:2px solid var(--accent);
+  outline-offset:1px;
+  font-weight:700;
+}
+.map-node .you{
+  font-size:var(--small);
+  margin-bottom:2px;
+  font-weight:700;
+}
+.map-node.center{
+  grid-column:1/-1;
+  grid-row:3;
+  z-index:2;
+  padding:6px 5px;
+}
+.map-axis{
+  grid-column:1/-1;
+  grid-row:3;
+  width:100%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  z-index:1;
+}
+.map-axis span{
+  background:var(--wash);
+  padding:3px 4px;
+}
+.type-heading{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  margin-bottom:9px;
+}
+.type-heading svg{
+  width:72px;
+  flex:none;
+  color:var(--accent);
+}
+.type-heading h3{font-size:1.23em;margin-bottom:3px}
+.type-explanation{margin-bottom:12px}
+.tendency-title{margin-bottom:5px}
+.chain-block{margin-top:22px}
+.chain{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  text-align:center;
+  margin:10px 0;
+  background:var(--wash);
+}
+.chain-item{
+  position:relative;
+  padding:10px 4px;
+}
+.chain-item.hit{background:var(--tint)}
+.chain-item b{display:block;font-size:1.08em}
+.chain-item small{
+  white-space:nowrap;
+  color:var(--ink);
+  margin-top:2px;
+}
+.chain-item+.chain-item::before{
+  content:"→";
+  position:absolute;
+  left:0;
+  top:50%;
+  transform:translate(-50%,-50%);
+  font-weight:700;
+  color:var(--ink);
+  z-index:1;
+}
+.motion{
+  grid-template-columns:minmax(0,39fr) minmax(0,61fr);
+  gap:26px;
+}
+.photo{
+  width:100%;
+  aspect-ratio:520/600;
+  position:relative;
+  background:var(--wash);
+}
+.photo img,.photo svg{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+}
+.photo img{
+  object-fit:contain;
+  object-position:center;
+}
+.photo svg{pointer-events:none}
+.tags{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:4px;
+  margin-top:7px;
+  color:var(--ink);
+}
+.tags b{white-space:nowrap}
+.motion h3{margin-bottom:6px}
+.motion .gait-title{margin-top:20px}
+.motion .minor{margin-bottom:5px}
+.seca .measure td{width:24%}
+.seca .measure tbody th{white-space:nowrap}
+.work{
+  margin-top:14px;
+  align-items:stretch;
+  gap:14px 24px;
+}
+.exercise{
+  display:flex;
+  align-items:center;
+  gap:15px;
+  border-top:1px solid var(--line);
+  padding-top:13px;
+}
+.exercise>div:last-child{min-width:0}
+.exercise h3{
+  font-size:1.04em;
+  margin-bottom:4px;
+  text-wrap:balance;
+}
+.exercise p{
+  line-height:1.5;
+  margin-bottom:4px;
+}
+.dose{
+  display:inline-block;
+  font-weight:700;
+  white-space:nowrap;
+  padding:1px 8px;
+  background:var(--tint);
+}
+.qr{
+  flex:none;
+  width:78px;
+  aspect-ratio:1;
+  display:grid;
+  place-content:center;
+  text-align:center;
+  line-height:1.4;
+  border:2px dashed var(--line);
+  color:var(--muted);
+}
+.next{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:18px;
+  padding:19px 22px;
+  background:var(--coal);
+  color:#fbfaf8;
+  border-left:6px solid var(--accent);
+}
+.next h3{margin-bottom:4px}
+.next strong{
+  font-size:1.55em;
+  letter-spacing:.02em;
+  line-height:1.35;
+  white-space:nowrap;
+}
+footer{line-height:1.65}
+@media screen and (prefers-color-scheme:dark){
+  :root{
+    color-scheme:dark;
+    --paper:#2f2d2b;
+    --ink:#fbfaf8;
+    --wash:#2a2826;
+    --line:color-mix(in srgb,#e7e3dd 28%,#2f2d2b);
+    --tint:color-mix(in srgb,#e2620e 16%,#2f2d2b);
+  }
+  .next,.tools button{
+    background:#2a2826;
+  }
+  .next{border-block:1px solid var(--line)}
+}
+@media screen and (max-width:980px){
+  .tools{padding-inline:20px}
+  .page{padding:28px}
+}
+@media screen and (max-width:840px){
+  body{font-size:15px}
+  .page{
+    padding:22px;
+    gap:22px;
+    margin-bottom:16px;
+  }
+  .grid{grid-template-columns:minmax(0,1fr);gap:18px}
+  .masthead{gap:14px}
+  .identity{font-size:15px}
+  .identity .staff{margin-left:0}
+  .points>div+div{
+    border-left:0;
+    padding-left:0;
+    padding-top:12px;
+    border-top:1px solid var(--line);
+  }
+  .type-map{
+    width:100%;
+    max-width:500px;
+    margin-inline:auto;
+  }
+  .pair svg{height:440px}
+  .motion figure{
+    width:min(100%,420px);
+    margin:auto;
+  }
+  .chain-item{padding:10px 3px}
+  .next{flex-wrap:wrap}
+  .work{gap:12px}
+  .exercise h3{font-size:16px}
+}
+@media screen and (max-width:520px){
+  .tools{
+    padding:10px 16px;
+    flex-wrap:wrap;
+    justify-content:flex-end;
+    gap:6px;
+  }
+  .tools button{font-size:15px;padding:10px 16px}
+  .page{padding:16px;gap:20px}
+  .sample{text-align:left;padding:8px 10px}
+  .masthead{
+    display:grid;
+    grid-template-columns:1fr auto;
+    gap:11px;
+    padding-bottom:10px;
+  }
+  .brand{
+    justify-self:start;
+    font-size:1.55em;
+  }
+  .masthead h1{
+    grid-row:2;
+    grid-column:1/-1;
+    font-size:1.37em;
+  }
+  .page-number{grid-row:1;grid-column:2}
+  .identity{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:3px;
+    margin-top:10px;
+  }
+  .identity strong{font-size:1.1em}
+  .identity span{white-space:normal}
+  .lead{padding-left:12px;border-left-width:4px}
+  .lead h2{font-size:1.29em}
+  .lead p{line-height:1.7}
+  h2{font-size:1.25em}
+  .section{padding-top:16px}
+  .section-title{gap:8px;margin-bottom:12px}
+  .section-title::before{width:10px}
+  .pair{gap:8px}
+  .pair svg{height:350px}
+  .pair figure{padding-inline:3px}
+  .figure-title time{font-size:13px}
+  .measure th,.measure td{padding:10px 5px}
+  .measure td:last-child{font-size:1.24em}
+  .measure td{width:20%}
+  .measure tbody th{font-size:15px}
+  .measure tbody th small{font-size:13px}
+  .measure .unit{font-size:13px}
+  .measure .symbol{font-size:1em}
+  .type-map{
+    grid-template-rows:32px 72px 56px 72px 32px;
+    padding-inline:4px;
+  }
+  .map-node{padding-inline:2px}
+  .map-node.center{padding-inline:4px}
+  .map-axis span{padding-inline:2px}
+  .type-heading{gap:10px}
+  .type-heading svg{width:58px}
+  .type-heading h3{font-size:1.13em}
+  .chain{
+    grid-template-columns:1fr;
+    text-align:left;
+  }
+  .chain-item{
+    display:grid;
+    grid-template-columns:5.5em 1fr;
+    padding:10px 16px 10px 38px;
+    align-items:center;
+  }
+  .chain-item small{margin:0;font-size:15px}
+  .chain-item+.chain-item::before{
+    content:"↓";
+    left:16px;
+    top:0;
+    transform:translateY(-50%);
+  }
+  .tags{font-size:13px}
+  .exercise{gap:12px}
+  .qr{width:66px}
+  .exercise h3{font-size:16px}
+  .next{
+    padding:16px;
+    gap:9px;
+  }
+  .next strong{font-size:1.4em}
+}
+@media screen and (max-width:370px){
+  .page{padding:14px}
+  .pair svg{height:320px}
+  .measure th,.measure td{padding-inline:4px}
+  .measure th:first-child{padding-left:0}
+  .qr{width:62px}
+  .type-map{padding-inline:2px}
+  .map-node{letter-spacing:-.025em}
+  .map-axis span{letter-spacing:-.02em}
+}
+@page{
+  size:A4;
+  margin:10mm;
+}
+@media print{
+  :root{
+    color-scheme:light;
+    --paper:#ffffff;
+    --ink:#2a2826;
+    --coal:#2f2d2b;
+    --wash:#f5f3ef;
+    --line:#e7e3dd;
+    --tint:#fcefe5;
+    --accent:#e2620e;
+    --muted:color-mix(in srgb,#2a2826 78%,#fbfaf8);
+    --previous:color-mix(in srgb,#2a2826 65%,#fbfaf8);
+    --small:9pt;
+  }
+  *,*::before,*::after{
+    -webkit-print-color-adjust:exact!important;
+    print-color-adjust:exact!important;
+  }
+  html,body{
+    width:auto;
+    height:auto;
+    margin:0;
+    padding:0;
+    background:var(--paper);
+  }
+  body{
+    font-family:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif;
+    font-size:9.5pt;
+    line-height:1.43;
+  }
+  .tools{display:none!important}
+  main{max-width:none;margin:0;padding:0}
+  .page{
+    width:100%;
+    min-height:274mm;
+    height:auto;
+    padding:0;
+    margin:0;
+    gap:2mm;
+    justify-content:space-between;
+    background:var(--paper);
+  }
+  .page+.page{
+    break-before:page;
+    page-break-before:always;
+  }
+  .page>*{flex:none}
+  .sample{
+    font-size:9pt;
+    padding:1.1mm 2mm;
+    line-height:1.35;
+  }
+  .masthead{
+    gap:5mm;
+    padding-bottom:2mm;
+  }
+  .brand{
+    font-size:17pt;
+    padding-bottom:.6mm;
+    border-bottom-width:1mm;
+  }
+  h1{font-size:16pt}
+  h2{font-size:12.5pt}
+  h3{font-size:10.5pt}
+  .identity{
+    font-size:9pt;
+    gap:1mm 4mm;
+    margin-top:2mm;
+  }
+  .identity strong{font-size:10pt}
+  .identity .staff{margin-left:auto}
+  .lead{
+    border-left-width:1.1mm;
+    padding-left:3mm;
+  }
+  .lead h2{
+    font-size:14pt;
+    margin-bottom:1mm;
+  }
+  .lead p{line-height:1.5}
+  .grid{gap:4mm}
+  .points{
+    grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);
+  }
+  .points h3{margin-bottom:1mm}
+  .points>div+div{padding-left:4mm}
+  .points li{line-height:1.45}
+  li+li{margin-top:.4mm}
+  .section{padding-top:2.5mm}
+  .section-title{
+    gap:2mm;
+    margin-bottom:2mm;
+  }
+  .section-title::before{
+    width:3.5mm;
+    height:.8mm;
+  }
+  .pair{gap:2mm}
+  .pair figure{
+    padding:1.3mm .6mm;
+  }
+  .pair figure.current{
+    padding-top:.8mm;
+    border-top-width:.8mm;
+  }
+  .figure-title{
+    display:flex;
+    align-items:baseline;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:0 1mm;
+    line-height:1.3;
+  }
+  .figure-title b{display:inline}
+  .pair svg{
+    height:84mm;
+    margin:.6mm auto;
+  }
+  .figure-note{
+    line-height:1.3;
+    min-height:0;
+  }
+  .figure-note b{display:inline}
+  .figure-note b::after{content:"　"}
+  .measure th,.measure td{padding:1.8mm 1.5mm}
+  .measure th:first-child{padding-left:0}
+  .measure thead th{
+    font-size:9pt;
+    padding-block:1.1mm;
+  }
+  .measure tbody th{line-height:1.35}
+  .measure tbody th small{
+    margin-top:.5mm;
+    line-height:1.35;
+  }
+  .measure td:last-child{font-size:12.5pt}
+  .measure .unit{font-size:9pt}
+  .measure .symbol{font-size:1em}
+  .table-note{
+    margin-top:2mm;
+    line-height:1.45;
+  }
+  .type-grid{
+    grid-template-columns:minmax(0,1fr) minmax(0,1.07fr);
+  }
+  .type-map{
+    font-size:9pt;
+    grid-template-rows:6mm 13mm 11mm 13mm 6mm;
+    padding-inline:1mm;
+  }
+  .map-node{
+    padding:1mm .5mm;
+    line-height:1.25;
+  }
+  .map-pole{padding:.6mm 1.5mm}
+  .map-axis span{padding:.5mm 1mm}
+  .map-node.center{padding:1mm}
+  .map-node .you{margin-bottom:.3mm}
+  .type-heading{
+    gap:2mm;
+    margin-bottom:1.3mm;
+  }
+  .type-heading svg{width:14mm}
+  .type-heading h3{
+    font-size:11.5pt;
+    margin-bottom:.5mm;
+  }
+  .type-explanation{
+    margin-bottom:1.6mm;
+    line-height:1.4;
+  }
+  .tendency-title{margin-bottom:.7mm}
+  .type-details li{
+    line-height:1.4;
+    margin-top:.3mm;
+  }
+  .chain-block{margin-top:4mm}
+  .chain{margin:1.5mm 0}
+  .chain-item{padding:1.5mm .5mm}
+  .chain-item b{font-size:10.5pt}
+  .chain-item small{margin-top:.2mm}
+  .chain-text{line-height:1.45}
+  .motion{
+    grid-template-columns:minmax(0,36fr) minmax(0,64fr);
+    gap:5mm;
+  }
+  .motion h3{margin-bottom:1mm}
+  .motion .minor{margin-bottom:1mm}
+  .motion .gait-title{margin-top:3mm}
+  .tags{
+    margin-top:1.5mm;
+    font-size:9pt;
+    gap:.7mm;
+  }
+  .seca .measure td{width:25%}
+  .seca .measure th,.seca .measure td{
+    padding-block:1.5mm;
+  }
+  .work{
+    margin-top:2.5mm;
+    gap:2.5mm 5mm;
+  }
+  .exercise{
+    gap:2.5mm;
+    padding-top:2mm;
+    break-inside:avoid;
+  }
+  .exercise h3{
+    font-size:10pt;
+    margin-bottom:.7mm;
+    line-height:1.35;
+  }
+  .exercise p{
+    font-size:9pt;
+    margin-bottom:.7mm;
+    line-height:1.4;
+  }
+  .dose{
+    font-size:9.5pt;
+    padding:.3mm 1.5mm;
+  }
+  .qr{
+    width:18mm;
+    font-size:9pt;
+  }
+  .next{
+    padding:3mm 4mm;
+    gap:3mm;
+    border-left-width:1.5mm;
+  }
+  .next h3{
+    margin-bottom:.7mm;
+    font-size:11pt;
+  }
+  .next strong{font-size:15pt}
+  footer{
+    font-size:9pt;
+    line-height:1.45;
+  }
+}
+
+/* ---- ここから本番用に足したもの ---- */
+.pair.single{grid-template-columns:minmax(0,1fr)}
+.drag{cursor:grab;touch-action:none;pointer-events:all}
+.photo.crop{aspect-ratio:auto}
+.photo.crop svg{position:static;height:auto;pointer-events:auto}
+.panel{max-width:960px;margin:0 auto 20px;background:var(--paper);padding:20px 24px}
+.panel h2{margin-bottom:4px}
+.panel .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px;margin-top:12px}
+.panel label,.panel fieldset{display:block;font-size:14px;min-width:0;border:0;padding:0;margin:0}
+.panel .wide{grid-column:1/-1}
+.panel input:not([type=checkbox]),.panel textarea,.panel select{display:block;width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--wash);border:1px solid var(--line);padding:9px 10px;margin-top:3px}
+.panel textarea{min-height:4.6em}
+.panel .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.panel .checks label{display:flex;gap:8px;align-items:center;min-height:36px;font-size:15px}
+.panel summary{cursor:pointer;font-weight:700;padding:8px 0}
+.empty{background:var(--paper);max-width:960px;margin:auto;padding:40px}
+@media (max-width:560px){.panel .fields{grid-template-columns:minmax(0,1fr)}.panel{padding:16px}}
+@media print{.panel{display:none!important}.page.sparse{justify-content:flex-start;gap:8mm}.page.sparse .next{margin-top:auto}.photo.crop svg{height:auto;max-height:84mm;width:100%}}
+</style>
+</head>
+<body>
+<nav class="tools" aria-label="印刷">
+  <span id="printNote" role="status"></span>
+  <button type="button" id="printBtn" disabled>印刷する（A4・2枚）</button>
+</nav>
+<form class="panel" id="panel" hidden autocomplete="off">
+  <h2>印刷の前に確かめる</h2>
+  <p class="minor">線がずれていたら、下の写真の白い点を指やマウスで動かしてください。角度も自動で直ります。書いた内容はどこにも保存されません。</p>
+  <p id="prevWarn" hidden style="margin-top:10px;padding:10px 12px;background:var(--tint);font-weight:700">前回の結果は、担当者が点を確かめていない数値です。点の置き方のちがいだけで「良くなった」ように見えることがあるので、そのままお客様に伝えないでください。</p>
+  <div class="fields">
+    <label>お名前<input name="name"></label>
+    <label>担当<input name="staff"></label>
+    <label class="wide">いちばん上の見出し<input name="headline"></label>
+    <label class="wide">お客様へのひとこと<textarea name="summary"></textarea></label>
+    <label>良くなったところ（1行に1つ）<textarea name="goods"></textarea></label>
+    <label>これから整えたいところ（1行に1つ）<textarea name="cares"></textarea></label>
+    <label>姿勢タイプ（担当者が選ぶ）<select name="type"><option value="">載せない</option></select></label>
+    <label>次に測る時期<input name="nextDate"></label>
+    <fieldset class="wide checks"><legend>載せる運動（担当者が選ぶ）</legend><div id="exChecks"></div></fieldset>
+    <details class="wide"><summary>カルテにある数値を入れる（体組成・背中・骨盤）</summary>
+      <p class="minor">入れた項目だけがチェック表に載ります。背中の丸まりと骨盤の傾きは、横からの映像では測れません。</p>
+      <div class="fields" id="extraFields"></div>
+    </details>
+    <label class="wide" id="okLabel" style="display:flex;gap:10px;align-items:center;min-height:44px;font-weight:700;font-size:16px"><input type="checkbox" name="checked" style="width:22px;height:22px">写真の点の位置（とくに耳・肩・股関節）を確かめました</label>
+  </div>
+</form>
+<main id="report"><p class="empty">計測ページで「チェック表をつくる」を押すと、ここに結果が出ます。</p></main>
+<script>
+{
+// =====================================================================
+// 設定
+// =====================================================================
+const CONFIG = {
+  gym: 'コンディショニングジム',
+  // 数値の確かめが終わるまでの注意書き（印刷にも出る）。確かめが終わったら '' にする
+  trial: '試作版です。数値の確かめが終わるまで、お客様には渡さないでください。',
+};
+const TYPES = [
+    { key:'ideal', name:'まっすぐツル（仮）' },
+    { key:'duck', name:'反り腰アヒル（仮）' },
+    { key:'camel', name:'こぶ背中のラクダ（仮）' },
+    { key:'sloth', name:'もたれナマケモノ（仮）' },
+    { key:'penguin', name:'まっ平らペンギン（仮）' }
+  ];
+// 説明文が決まっているタイプだけ、ここに書く（ほかのタイプは名前と位置だけ出る）
+const TYPE_TEXT = {
+  camel: {
+    line: '背中が丸まり、頭が前へ出やすいタイプ',
+    tendency: [
+    'パソコンやスマホのあと、首や肩がこりやすい',
+    '写真で見ると、顔が前に出ている気がする',
+    '長く立っていると腰が疲れる'
+  ],
+    chain: [
+    { b:'骨盤', s:'前に傾く', hit:true },
+    { b:'お腹', s:'支えがゆるむ', hit:true },
+    { b:'背中', s:'丸まる', hit:false },
+    { b:'首', s:'前に出る', hit:false }
+  ],
+    chainText: 'お腹で骨盤を支えられると、背中と首は自然に起きやすくなります。だから運動は「お腹と骨盤」から始めます。',
+  },
+};
+const EXERCISES = [
+    {
+      name:'ドローイン',
+      why:'お腹の奥で骨盤を支える練習',
+      dose:'呼吸10回×2'
+    },
+    {
+      name:'骨盤の前後ゆらし',
+      why:'骨盤を自分で動かせるようにする',
+      dose:'10回×2'
+    },
+    {
+      name:'四つ這いで背中の丸め・伸ばし',
+      why:'固まった背中を動かす',
+      dose:'10回'
+    },
+    {
+      name:'壁に向かってしゃがむ',
+      why:'体を起こしたまましゃがむ練習',
+      dose:'8回×2'
+    }
+  ];
+const EXTRA = [
+  { key:'muscle', name:'骨格筋量', unit:'kg', group:'seca' },
+  { key:'fat', name:'体脂肪率', unit:'%', group:'seca' },
+  { key:'phase', name:'フェーズアングル', unit:'°', group:'seca' },
+  { key:'back', name:'背中の丸まり', unit:'°', group:'posture', note:'カルテでの測定' },
+  { key:'pelvis', name:'骨盤の前への傾き', unit:'°', group:'posture', note:'カルテでの測定' },
+];
+const CAUTION = '数値は写真・カメラ映像から推定した目安で、病気の診断ではありません。痛みやしびれが出たときは運動を止めて、担当者にご相談ください。';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const form = $('panel');
+const val = name => form.elements[name].value.trim();
+const lines = name => val(name).split('\n').map(t => t.trim()).filter(Boolean);
+let D = null;               // 計測ページから受け取ったもの
+const R = { types: TYPES, type: { key: '' }, chain: [] }; // タイプの図で使う
+
+// ---- 角度（計測ページと同じ計算） ----
+const deg = r => r * 180 / Math.PI;
+const lean = (top, bottom, f) => Math.round(deg(Math.atan2((top[0]-bottom[0])*f, bottom[1]-top[1])));
+const standAngles = (p, f) => ({ neckForwardDeg: lean(p.ear, p.shoulder, f), trunkLeanDeg: lean(p.shoulder, p.hip, f), legLeanDeg: lean(p.hip, p.ankle, f) });
+const squatAngles = p => ({
+  deepestThighDeg: Math.round(deg(Math.atan2(p.knee[1]-p.hip[1], Math.abs(p.knee[0]-p.hip[0])))),
+  trunkLeanAtDeepestDeg: Math.abs(lean(p.shoulder, p.hip, 1)),
+  shinLeanAtDeepestDeg: Math.abs(lean(p.knee, p.ankle, 1)),
+});
+
+// ---- 写真：体のまわりだけを切り取り、点の位置も合わせる ----
+async function cropPhoto(rec, kind) {
+  if (!rec || !rec.photo || !rec.photoInfo) return null;
+  const { w, h, facing, points } = rec.photoInfo;
+  const bmp = await createImageBitmap(rec.photo);
+  const xs = Object.values(points).map(p => p[0]), ys = Object.values(points).map(p => p[1]);
+  let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  if (kind === 'stand') {
+    const H = y1 - y0, cx = (x0 + x1) / 2;
+    y0 -= H * .15; y1 += H * .06; x0 = cx - H * .24; x1 = cx + H * .24;
+  } else {
+    const S = Math.max(x1 - x0, y1 - y0), cx = (x0 + x1) / 2;
+    y0 -= S * .28; y1 += S * .12;
+    const half = Math.max((x1 - x0) / 2 + S * .22, (y1 - y0) * 520 / 600 / 2);
+    x0 = cx - half; x1 = cx + half;
+  }
+  x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(w, x1); y1 = Math.min(h, y1);
+  const c = document.createElement('canvas');
+  c.width = Math.round(x1 - x0); c.height = Math.round(y1 - y0);
+  const k = bmp.width / w;
+  c.getContext('2d').drawImage(bmp, x0*k, y0*k, c.width*k, c.height*k, 0, 0, c.width, c.height);
+  const moved = Object.fromEntries(Object.entries(points).map(([key, p]) => [key, [p[0]-x0, p[1]-y0]]));
+  return { src: c.toDataURL('image/jpeg', .85), w: c.width, h: c.height, x0, y0, facing, points: moved };
+}
+
+function photoSvg(pic, kind, when, label) {
+  const { w, h, points: p, facing } = pic, u = h / (kind === 'stand' ? 330 : 420);
+  const now = when === 'now', color = now ? '#e2620e' : '#6c6965';
+  const keys = kind === 'stand' ? ['ear','shoulder','hip','knee','ankle'] : ['shoulder','hip','knee','ankle'];
+  const path = 'M' + keys.map(k => p[k].join(' ')).join('L');
+  const plumb = p.ankle[0] + facing * .027 * (p.ankle[1] - p.ear[1]);
+  const guide = kind === 'stand' ? `M${plumb} 0V${h}` : `M${p.knee[0]-w*.45} ${p.knee[1]}H${p.knee[0]+w*.12}`;
+  return `
+    <svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc(label)}" data-kind="${kind}" data-when="${when}">
+      <image href="${pic.src}" width="${w}" height="${h}"/>
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="${guide}" stroke="#2f2d2b" stroke-width="${3*u}" opacity=".45"/>
+        <path d="${guide}" stroke="#fff" stroke-width="${1.6*u}" stroke-dasharray="${6*u} ${5*u}"/>
+        <path d="${path}" stroke="#fff" stroke-width="${6*u}"/>
+        <path d="${path}" stroke="${color}" stroke-width="${3.6*u}"/>
+        ${keys.map(k => `<circle cx="${p[k][0]}" cy="${p[k][1]}" r="${4.2*u}" fill="#fff" stroke="${color}" stroke-width="${2.2*u}"/>${now ? `<circle class="drag" data-point="${k}" cx="${p[k][0]}" cy="${p[k][1]}" r="${13*u}" fill="transparent"/>` : ''}`).join('')}
+      </g>
+    </svg>`;
+}
+
+// ---- 表 ----
+const has = v => v !== null && v !== undefined && v !== '' && !Number.isNaN(Number(v));
+function cell(v, row) {
+  if (!has(v)) return '—';
+  const n = Number(v), sign = row.sign && n > 0 ? '+' : '';
+  return `${esc(sign + (n === 0 ? 0 : v))}<span class="${row.unit === '°' ? 'unit symbol' : 'unit'}">${esc(row.unit)}</span>`;
+}
+function table(items, label) {
+  const prev = items.some(r => has(r.prev));
+  return `
+    <table class="measure" aria-label="${esc(label)}">
+      <thead><tr><th scope="col">測定項目</th>${prev ? '<th scope="col">前回</th>' : ''}<th scope="col">今回</th></tr></thead>
+      <tbody>${items.map(r => `<tr><th scope="row">${esc(r.name)}${r.note ? `<small>${esc(r.note)}</small>` : ''}</th>${prev ? `<td>${cell(r.prev, r)}</td>` : ''}<td>${cell(r.now, r)}</td></tr>`).join('')}</tbody>
+    </table>`;
+}
+const list = (items, ordered) => `<${ordered ? 'ol' : 'ul'}>${items.map(t => `<li>${esc(t)}</li>`).join('')}</${ordered ? 'ol' : 'ul'}>`;
+const jaDate = iso => { const d = new Date(iso); return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`; };
+
+function camelIcon(){
+  if(R.type.key!=='camel')return '';
+  return `
+    <svg viewBox="0 0 96 70"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="3"
+         stroke-linecap="round"
+         stroke-linejoin="round"
+         role="img"
+         aria-label="ラクダの線画">
+      <path d="M5 42Q4 30 13 28"/>
+      <path d="M13 28
+               Q17 12 25 12
+               Q31 12 35 23
+               Q40 10 47 10
+               Q54 10 58 26
+               Q66 24 73 8
+               L72 3
+               L79 6
+               Q89 6 91 14
+               L81 15
+               Q74 35 63 41
+               L66 64
+               H59
+               L54 44
+               H27
+               L22 64
+               H15
+               L18 42
+               Q10 38 13 28Z"/>
+      <path d="M31 44L30 61H35"/>
+      <path d="M46 44L48 61H53"/>
+      <circle cx="82" cy="10" r="1.5" fill="currentColor" stroke="none"/>
+    </svg>`;
+}
+
+function mapNode(key){
+  const type=R.types.find(t=>t.key===key);
+  if(!type)return '<div></div>';
+  const isCurrent=type.key===R.type.key;
+  return `
+    <div class="map-node${isCurrent?' me':''}${key==='ideal'?' center':''}"
+         ${isCurrent?'aria-current="true"':''}>
+      ${isCurrent?'<span class="you">あなた</span>':''}
+      <span>${esc(type.name)}</span>
+    </div>`;
+}
+
+function typeMap(){
+  return `
+    <div class="type-map"
+         role="group"
+         aria-label="骨盤の前後の傾きと上半身の前後の位置で分けた5つの姿勢タイプ">
+      <div class="map-pole">骨盤が前に傾く</div>
+      ${mapNode('duck')}
+      ${mapNode('camel')}
+      <div class="map-axis">
+        <span>上半身が<br>後ろ寄り</span>
+        <span>上半身が<br>前寄り</span>
+      </div>
+      ${mapNode('ideal')}
+      ${mapNode('sloth')}
+      ${mapNode('penguin')}
+      <div class="map-pole">骨盤が後ろに傾く</div>
+    </div>`;
+}
+
+function chain(){
+  return `
+    <div class="chain" role="list" aria-label="骨盤から首までのつながり">
+      ${R.chain.map(item=>`
+        <div class="chain-item${item.hit?' hit':''}" role="listitem">
+          <b>${esc(item.b)}</b>
+          <small>${esc(item.s)}</small>
+        </div>
+      `).join('')}
+    </div>`;
+}
+
+function extraRows(group) {
+  return EXTRA.filter(x => x.group === group)
+    .map(x => ({ ...x, now: val(x.key + '_now'), prev: val(x.key + '_prev') }))
+    .filter(x => has(x.now));
+}
+
+function render() {
+  const { now, prev, pics } = D;
+  const m = (rec, key) => rec ? rec.metrics[key] : null;
+  const row = (kind, key, name, note, more) => ({ name, note, unit: '°', now: m(now[kind], key), prev: m(prev[kind], key), ...more });
+  const posture = [
+    ...(now.stand ? [
+      row('stand', 'neckForwardDeg', '首の前への出かた', '耳と肩を結んだ線の傾き。＋は前', { sign: true }),
+      row('stand', 'trunkLeanDeg', '上半身の傾き', '肩と股関節を結んだ線。＋は前、−は後ろ', { sign: true }),
+      row('stand', 'legLeanDeg', '脚の傾き', '股関節とくるぶしを結んだ線。＋は前、−は後ろ', { sign: true }),
+    ] : []),
+    ...extraRows('posture'),
+  ];
+  const squat = now.squat ? [
+    row('squat', 'deepestThighDeg', '太ももの角度（深さ）', '0°で太ももが床と平行。小さいほど深い', { sign: true }),
+    row('squat', 'trunkLeanAtDeepestDeg', '上半身の前への倒れ', '小さいほど体を起こしてしゃがめている'),
+    row('squat', 'shinLeanAtDeepestDeg', 'すねの前への倒れ', 'いちばん深くしゃがんだとき'),
+  ].map(r => ({ ...r, now: has(r.now) ? Math.round(r.now) : r.now, prev: has(r.prev) ? Math.round(r.prev) : r.prev })) : [];
+  const pct = rec => rec && has(rec.metrics.strideSymmetry) ? Math.round(rec.metrics.strideSymmetry * 100) : null;
+  const gait = has(pct(now.gait)) ? [{ name: '左右のリズムのそろい', note: '100%で左右が同じ', unit: '%', now: pct(now.gait), prev: pct(prev.gait) }] : [];
+  const seca = extraRows('seca');
+  const goods = lines('goods'), cares = lines('cares');
+  const ex = EXERCISES.filter((_, i) => form.elements['ex' + i].checked);
+
+  const type = TYPES.find(t => t.key === val('type'));
+  const tt = type ? (TYPE_TEXT[type.key] || {}) : {};
+  R.type = type || { key: '' }; R.chain = tt.chain || [];
+
+  const head = (title, page) => `
+    <header>
+      <div class="masthead"><div class="brand" aria-label="K-Fit">K-Fit</div><h1>${esc(title)}</h1><span class="page-number">${page} / 2</span></div>
+      <div class="identity">
+        <strong>${esc(val('name') || '　　　　　')} 様</strong>
+        <span>測定日 ${esc(D.date)}</span>${D.prevDate ? `<span>前回 ${esc(D.prevDate)}</span>` : ''}
+        <span class="staff">${esc(CONFIG.gym)}${val('staff') ? `　担当：${esc(val('staff'))}` : ''}</span>
+      </div>
+    </header>`;
+  const fig = when => {
+    const pic = pics.stand[when]; if (!pic) return '';
+    const label = when === 'now' ? '今回' : '前回';
+    return `<figure class="${when === 'now' ? 'current' : 'previous'}">
+      <figcaption class="figure-title"><b>${label}</b> <time>${esc(jaDate((when === 'now' ? now : prev).stand.recordedAt))}</time></figcaption>
+      ${photoSvg(pic, 'stand', when, label + 'の横から見た姿勢')}</figure>`;
+  };
+  const sq = now.squat && now.squat.metrics;
+
+  $('printBtn').disabled = !form.elements.checked.checked;
+  $('printNote').textContent = form.elements.checked.checked ? '' : '点の位置を確かめて、チェックを入れると印刷できます。';
+  const full1 = type && goods.length + cares.length > 2, full2 = ex.length > 2 && seca.length > 0;
+  $('report').innerHTML = `
+  <div class="page page-one${full1 ? '' : ' sparse'}">
+    ${CONFIG.trial ? `<div class="sample">${esc(CONFIG.trial)}</div>` : ''}
+    ${head('からだの変化レポート', 1)}
+    ${val('headline') || val('summary') ? `<section class="lead">${val('headline') ? `<h2>${esc(val('headline'))}</h2>` : ''}<p>${esc(val('summary'))}</p></section>` : ''}
+    ${goods.length || cares.length ? `<section class="grid points" aria-label="良くなったところと、これから整えたいところ">
+      ${goods.length ? `<div><h3>良くなったところ</h3>${list(goods)}</div>` : ''}
+      ${cares.length ? `<div><h3>これから整えたいところ</h3>${list(cares, true)}</div>` : ''}</section>` : ''}
+    ${posture.length ? `<section class="section"><h2 class="section-title">横から見た姿勢</h2>
+      <div class="grid">
+        ${pics.stand.now ? `<div class="pair${pics.stand.prev ? '' : ' single'}">${fig('prev')}${fig('now')}</div>` : ''}
+        <div>${table(posture, '横から見た姿勢')}
+          <p class="minor table-note">点線は、くるぶしの少し前を通るまっすぐな線です。耳・肩・骨盤がこの線に近いほど、楽に立てている状態です。</p>
+          ${R.chain.length ? `<div class="chain-block"><h3>骨盤から首までのつながり</h3>${chain()}<p class="chain-text">${esc(tt.chainText)}</p></div>` : ''}
+        </div>
+      </div></section>` : ''}
+    ${type ? `<section class="section"><h2 class="section-title">あなたの姿勢タイプ</h2>
+      <div class="grid type-grid">${typeMap()}
+        <div class="type-details"><div class="type-heading">${camelIcon()}<div><h3>${esc(type.name)}</h3>${tt.line ? `<p>${esc(tt.line)}</p>` : ''}</div></div>
+          <p class="minor type-explanation">骨盤の傾き（たて）と、上半身が前寄りか後ろ寄りか（よこ）で、5つのタイプに分けています。</p>
+          ${tt.tendency ? `<h3 class="tendency-title">こんなこと、ありませんか？</h3>${list(tt.tendency)}` : ''}</div>
+      </div></section>` : ''}
+  </div>
+  <div class="page page-two${full2 ? '' : ' sparse'}">
+    ${head('動きのチェックとこれからの運動', 2)}
+    ${squat.length || gait.length ? `<section class="section"><h2 class="section-title">${[squat.length && 'しゃがみ込み', gait.length && '歩き方'].filter(Boolean).join('と')}</h2>
+      <div class="grid motion">
+        ${pics.squat.now ? `<figure><div class="photo crop">${photoSvg(pics.squat.now, 'squat', 'now', 'いちばん深くしゃがんだところ')}</div>
+          <figcaption class="tags"><b>上半身 ${Math.round(sq.trunkLeanAtDeepestDeg)}°</b><b>太もも ${sq.deepestThighDeg > 0 ? '+' : ''}${Math.round(sq.deepestThighDeg)}°</b><b>すね ${Math.round(sq.shinLeanAtDeepestDeg)}°</b></figcaption></figure>` : ''}
+        <div>${squat.length ? `<h3>しゃがみ込み（いちばん深いところ）</h3>${table(squat, 'しゃがみ込み')}` : ''}
+          ${gait.length ? `<h3 class="gait-title">歩き方</h3>${table(gait, '歩き方')}` : ''}</div>
+      </div></section>` : ''}
+    ${seca.length ? `<section class="section seca"><h2 class="section-title">体組成（seca）</h2>${table(seca, '体組成')}</section>` : ''}
+    ${ex.length ? `<section class="section"><h2 class="section-title">まずはこの${ex.length}つから</h2><p>毎日5〜10分を目安に。QRコードから動画を見られます。</p>
+      <div class="grid work">${ex.map(e => `<article class="exercise"><div class="qr">QR<br>動画</div><div><h3>${esc(e.name)}</h3><p>${esc(e.why)}</p><span class="dose">${esc(e.dose)}</span></div></article>`).join('')}</div></section>` : ''}
+    <section class="next"><div><h3>次も同じ条件で測りましょう</h3><p>今日の結果とくらべます。</p></div><strong>${esc(val('nextDate'))}</strong></section>
+    <footer>${esc(CAUTION)}</footer>
+  </div>`;
+}
+
+// ---- 点を動かす → 角度を計算し直す ----
+let drag = null;
+$('report').addEventListener('pointerdown', e => {
+  const c = e.target.closest('.drag'); if (!c) return;
+  e.preventDefault();
+  const svg = c.ownerSVGElement;
+  drag = { kind: svg.dataset.kind, point: c.dataset.point, box: svg.getBoundingClientRect(), vb: svg.viewBox.baseVal };
+});
+window.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const { box, vb, kind, point } = drag;
+  const k = Math.min(box.width / vb.width, box.height / vb.height);
+  const x = (e.clientX - box.left - (box.width - vb.width*k)/2) / k, y = (e.clientY - box.top - (box.height - vb.height*k)/2) / k;
+  const pic = D.pics[kind].now;
+  pic.points[point] = [Math.max(0, Math.min(vb.width, x)), Math.max(0, Math.min(vb.height, y))];
+  form.elements.checked.checked = false; // 動かしたら、もう一度確かめてもらう
+  Object.assign(D.now[kind].metrics, kind === 'stand' ? standAngles(pic.points, pic.facing) : squatAngles(pic.points));
+  render();
+});
+for (const t of ['pointerup', 'pointercancel']) window.addEventListener(t, () => {
+  if (!drag) return;
+  const { kind } = drag, pic = D.pics[kind].now; drag = null;
+  // 直した点と角度を計測ページに返す（カルテに送る結果にも反映するため）
+  const points = Object.fromEntries(Object.entries(pic.points).map(([k, p]) => [k, [p[0] + pic.x0, p[1] + pic.y0]]));
+  if (window.opener) window.opener.postMessage({ type: 'kfreport:fixed', kind, recordedAt: D.now[kind].recordedAt, points, metrics: D.now[kind].metrics }, location.origin);
+});
+
+// ---- 入力欄 ----
+form.elements.type.insertAdjacentHTML('beforeend', TYPES.map(t => `<option value="${t.key}">${esc(t.name)}</option>`).join(''));
+$('exChecks').innerHTML = EXERCISES.map((e, i) => `<label><input type="checkbox" name="ex${i}">${esc(e.name)}（${esc(e.dose)}）</label>`).join('');
+$('extraFields').innerHTML = EXTRA.map(x => `<fieldset><legend>${esc(x.name)}（${esc(x.unit)}）</legend><div class="two"><input name="${x.key}_prev" type="number" step="0.1" placeholder="前回" aria-label="${esc(x.name)} 前回"><input name="${x.key}_now" type="number" step="0.1" placeholder="今回" aria-label="${esc(x.name)} 今回"></div></fieldset>`).join('');
+form.addEventListener('input', e => {
+  if (!D) return;
+  // 「確かめました」を計測ページに返す（次回、前回の数値として使ってよいかの目印）
+  if (e.target === form.elements.checked && window.opener) window.opener.postMessage({ type: 'kfreport:checked', checked: e.target.checked }, location.origin);
+  render();
+});
+form.addEventListener('submit', e => e.preventDefault());
+
+$('printBtn').addEventListener('click', async () => {
+  try { await document.fonts.ready; } catch (e) {}
+  window.print();
+  $('printNote').textContent = '印刷画面が出ないときは、ブラウザのメニューから「印刷」を選んでください。';
+});
+
+// ---- 計測ページから結果を受け取る（同じ場所のページだけ。どこにも保存しない） ----
+window.addEventListener('message', async e => {
+  if (e.origin !== location.origin || e.source !== window.opener || (e.data || {}).type !== 'kfreport:data' || D) return;
+  const now = e.data.now || {}, prev = e.data.previous || {};
+  const recs = o => ['stand','squat','gait'].map(k => o[k]).filter(Boolean);
+  if (!recs(now).length) return;
+  const next = new Date(); next.setMonth(next.getMonth() + 3);
+  const data = {
+    now, prev,
+    date: jaDate(recs(now)[0].recordedAt),
+    prevDate: recs(prev).length ? jaDate(recs(prev)[0].recordedAt) : '',
+    pics: {
+      stand: { now: await cropPhoto(now.stand, 'stand'), prev: await cropPhoto(prev.stand, 'stand') },
+      squat: { now: await cropPhoto(now.squat, 'squat') },
+    },
+  };
+  D = data;
+  form.elements.name.value = e.data.memberName || '';
+  form.elements.headline.value = data.prevDate ? '前回とくらべた、今日の結果です' : '今日のからだの測定結果です';
+  form.elements.nextDate.value = `${next.getFullYear()}年${next.getMonth()+1}月ごろ`;
+  form.hidden = false;
+  $('prevWarn').hidden = !['stand','squat'].some(k => prev[k] && !prev[k].metrics.checked);
+  render();
+});
+if (window.opener) window.opener.postMessage({ type: 'kfreport:ready' }, location.origin);
+}
+</script>
+</body>
+</html>
