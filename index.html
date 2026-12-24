@@ -79,6 +79,11 @@
   <span class="member" id="member">カルテとつながっていません（計測とファイル保存だけできます）</span>
 </header>
 
+<div id="inAppNote" hidden style="background:#facc15;color:#0f172a;padding:12px 14px;font-size:15px;line-height:1.6">
+  <b>アプリの中の画面で開いています。このままでは印刷できません。</b><br>
+  測る前に <a id="openOut" href="?openExternalBrowser=1" style="color:#0f172a;font-weight:700">Safari（ふだんのブラウザ）で開く</a> を押してください。
+  開かないときは、画面のメニュー（︙）から「ブラウザで開く」を選びます。
+</div>
 <main>
   <canvas id="view" width="1280" height="720"></canvas>
   <video id="video" playsinline muted></video>
@@ -861,6 +866,7 @@ $('newBtn').addEventListener('click', () => {
   if (state.karte.origin) { setStatus('カルテから開いています。別の会員さんは、カルテから開き直してください。'); return; }
   state.session = {}; state.result = null; state.previous = null;
   $('result').classList.remove('show');
+  if (reportLayer) { reportLayer.remove(); reportLayer = null; reportWin = null; }
   stopSource(); setKind('stand');
   setStatus('前の結果を消しました。立ち姿勢から始めてください。');
 });
@@ -877,10 +883,32 @@ function applyFix(d) {
   if (state.karte.origin) { $('sendBtn').disabled = false; setSend('チェック表で点を直しました。直した値で「カルテに送る」を押してください。', null); }
 }
 // チェック表：同じ場所の report.html を新しいタブで開き、「準備できた」と返ってきたら測った結果を渡す
-let reportWin = null;
+/** LINE・Instagram などのアプリの中の画面か。ここでは新しいタブも印刷も使えない */
+const IN_APP = /\bLine\/|Instagram|FBAN|FBAV|; wv\)/.test(navigator.userAgent)
+  || (/iPhone|iPad|iPod/.test(navigator.userAgent) && !/Safari\//.test(navigator.userAgent));
+if (IN_APP) $('inAppNote').hidden = false;
+let reportWin = null, reportLayer = null;
+/** 新しいタブが使えないとき：チェック表をこの画面の上に重ねる（測った結果が消えない） */
+function openReportLayer() {
+  if (reportLayer) reportLayer.remove();
+  reportLayer = document.createElement('div');
+  reportLayer.id = 'reportLayer';
+  reportLayer.style.cssText = 'position:fixed;inset:0;z-index:1000;background:#f5f3ef;display:flex;flex-direction:column';
+  const back = document.createElement('button');
+  back.type = 'button'; back.className = 'btn'; back.textContent = '← 計測に戻る';
+  back.style.cssText = 'flex:none;border-radius:0;min-height:48px';
+  back.addEventListener('click', () => { reportLayer.remove(); reportLayer = null; reportWin = null; });
+  const frame = document.createElement('iframe');
+  frame.title = 'チェック表'; frame.src = 'report.html';
+  frame.style.cssText = 'flex:1;width:100%;border:0;min-height:0';
+  reportLayer.append(back, frame);
+  document.body.appendChild(reportLayer);
+  reportWin = frame.contentWindow;
+}
 $('reportBtn').addEventListener('click', () => {
+  if (IN_APP) { openReportLayer(); return; }
   reportWin = window.open('report.html', '_blank');
-  if (!reportWin) setSend('チェック表のタブを開けませんでした。ブラウザのポップアップの許可を確認してください。', false);
+  if (!reportWin) openReportLayer(); // タブを止められたとき
 });
 window.addEventListener('message', (e) => {
   if (e.origin !== location.origin || !reportWin || e.source !== reportWin) return;

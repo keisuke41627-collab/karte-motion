@@ -880,6 +880,7 @@ footer{line-height:1.65}
 }
 
 /* ---- ここから本番用に足したもの ---- */
+.tools button:disabled{opacity:.4;cursor:default}
 .pair.single{grid-template-columns:minmax(0,1fr)}
 .drag{cursor:grab;touch-action:none;pointer-events:all}
 .photo.crop{aspect-ratio:auto}
@@ -992,11 +993,18 @@ const EXTRA = [
 ];
 const CAUTION = '数値は写真・カメラ映像から推定した目安で、病気の診断ではありません。痛みやしびれが出たときは運動を止めて、担当者にご相談ください。';
 
+/** LINE・Instagram などのアプリの中の画面か。ここでは新しいタブも印刷も使えない */
+const IN_APP = /\bLine\/|Instagram|FBAN|FBAV|; wv\)/.test(navigator.userAgent)
+  || (/iPhone|iPad|iPod/.test(navigator.userAgent) && !/Safari\//.test(navigator.userAgent));
+// 計測ページ（新しいタブで開いたとき＝opener、重ねて開いたとき＝parent）
+const HOST = window.opener || (window.parent !== window ? window.parent : null);
+
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const form = $('panel');
 const val = name => form.elements[name].value.trim();
 const lines = name => val(name).split('\n').map(t => t.trim()).filter(Boolean);
+let got = false;            // 結果が届いたか
 let D = null;               // 計測ページから受け取ったもの
 const R = { types: TYPES, type: { key: '' }, chain: [] }; // タイプの図で使う
 
@@ -1271,7 +1279,7 @@ for (const t of ['pointerup', 'pointercancel']) window.addEventListener(t, () =>
   const { kind } = drag, pic = D.pics[kind].now; drag = null;
   // 直した点と角度を計測ページに返す（カルテに送る結果にも反映するため）
   const points = Object.fromEntries(Object.entries(pic.points).map(([k, p]) => [k, [p[0] + pic.x0, p[1] + pic.y0]]));
-  if (window.opener) window.opener.postMessage({ type: 'kfreport:fixed', kind, recordedAt: D.now[kind].recordedAt, points, metrics: D.now[kind].metrics }, location.origin);
+  if (HOST) HOST.postMessage({ type: 'kfreport:fixed', kind, recordedAt: D.now[kind].recordedAt, points, metrics: D.now[kind].metrics }, location.origin);
 });
 
 // ---- 入力欄 ----
@@ -1281,23 +1289,25 @@ $('extraFields').innerHTML = EXTRA.map(x => `<fieldset><legend>${esc(x.name)}（
 form.addEventListener('input', e => {
   if (!D) return;
   // 「確かめました」を計測ページに返す（次回、前回の数値として使ってよいかの目印）
-  if (e.target === form.elements.checked && window.opener) window.opener.postMessage({ type: 'kfreport:checked', checked: e.target.checked }, location.origin);
+  if (e.target === form.elements.checked && HOST) HOST.postMessage({ type: 'kfreport:checked', checked: e.target.checked }, location.origin);
   render();
 });
 form.addEventListener('submit', e => e.preventDefault());
 
 $('printBtn').addEventListener('click', async () => {
   try { await document.fonts.ready; } catch (e) {}
+  if (IN_APP) { $('printNote').textContent = 'アプリの中の画面では印刷できません。Safari（ふだんのブラウザ）で計測ページを開き、測り直してから印刷してください。'; return; }
   window.print();
   $('printNote').textContent = '印刷画面が出ないときは、ブラウザのメニューから「印刷」を選んでください。';
 });
 
 // ---- 計測ページから結果を受け取る（同じ場所のページだけ。どこにも保存しない） ----
 window.addEventListener('message', async e => {
-  if (e.origin !== location.origin || e.source !== window.opener || (e.data || {}).type !== 'kfreport:data' || D) return;
+  if (e.origin !== location.origin || e.source !== HOST || (e.data || {}).type !== 'kfreport:data' || got) return;
   const now = e.data.now || {}, prev = e.data.previous || {};
   const recs = o => ['stand','squat','gait'].map(k => o[k]).filter(Boolean);
   if (!recs(now).length) return;
+  got = true;
   const next = new Date(); next.setMonth(next.getMonth() + 3);
   const data = {
     now, prev,
@@ -1316,7 +1326,14 @@ window.addEventListener('message', async e => {
   $('prevWarn').hidden = !['stand','squat'].some(k => prev[k] && !prev[k].metrics.checked);
   render();
 });
-if (window.opener) window.opener.postMessage({ type: 'kfreport:ready' }, location.origin);
+if (HOST) {
+  // 1回で届かないことがあるので、結果が来るまで何度か声をかける
+  let n = 0;
+  const call = () => { if (got || n++ > 15) return; HOST.postMessage({ type: 'kfreport:ready' }, location.origin); setTimeout(call, 400); };
+  call();
+} else {
+  $('report').innerHTML = '<div class="empty"><p><b>測った結果が届いていません。</b></p><p style="margin-top:8px">このページだけを開いたか、アプリの中の画面で開いた可能性があります。計測ページから、もう一度始めてください。</p><p style="margin-top:14px"><a href="./?openExternalBrowser=1" style="color:var(--accent);font-weight:700">計測ページを開く</a></p></div>';
+}
 }
 </script>
 </body>
