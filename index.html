@@ -310,10 +310,16 @@ function summarizeSquat(sq, target) {
 // ---------------------------------------------------------------------
 const STAND_SEC = 3;         // カメラで測る長さ（秒）。終わると自動で止まる
 const STAND_MIN_FRAMES = 5;  // これより少なければ測り直し
+/**
+ * 耳の位置の補正。骨格を見つけるしくみは、真横から見ると耳をほおの側に付けるくせがあるので、
+ * 鼻→耳の向きに、その長さの半分だけ後ろへ動かす（横向きの写真3枚で耳に乗ることを確認。2026-12-24）
+ */
+const EAR_BACK = 0.5;
+const earPoint = (ear, nose) => ({ ...ear, x: ear.x + EAR_BACK * (ear.x - nose.x), y: ear.y + EAR_BACK * (ear.y - nose.y) });
 /** チェック表に渡す点。耳・肩・股関節・ひざ・くるぶし・つま先と、向いている方向（1＝右、-1＝左） */
 function sidePoints(p, m) {
   const R = m.side === 'right';
-  const q = { ear: p[R ? L.RE : L.LE], shoulder: m.sh, hip: m.hip, knee: m.knee, ankle: m.ank, toe: p[R ? L.RFI : L.LFI] };
+  const q = { ear: earPoint(p[R ? L.RE : L.LE], p[L.NOSE]), shoulder: m.sh, hip: m.hip, knee: m.knee, ankle: m.ank, toe: p[R ? L.RFI : L.LFI] };
   const heel = p[R ? L.RHEEL : L.LHEEL];
   const points = Object.fromEntries(Object.entries(q).map(([k, v]) => [k, [v.x, v.y]]));
   return { points, facing: q.toe.x >= heel.x ? 1 : -1, visible: Math.min(...Object.values(q).map(vis)) };

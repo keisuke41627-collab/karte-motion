@@ -13,7 +13,9 @@
   --ink:#2a2826;
   --coal:#2f2d2b;
   --wash:#f5f3ef;
-  --tint:#fcefe5;
+  --tint:#fbdfca;
+  --result:#f7c49b;
+  --result-head:#c04f08;
   --line:#e7e3dd;
   --accent:#e2620e;
   --muted:color-mix(in srgb,var(--ink) 76%,var(--paper));
@@ -249,10 +251,11 @@ main,.tools{max-width:960px;margin-inline:auto}
 }
 .measure td:nth-child(2){color:var(--muted)}
 .measure td:last-child,.measure thead th:last-child{
-  background:var(--tint);
+  background:var(--result);
   color:var(--ink);
   font-weight:700;
 }
+.measure thead th:last-child{background:var(--result-head);color:#fff}
 .measure td:last-child{
   font-size:1.32em;
   line-height:1.25;
@@ -492,7 +495,8 @@ footer{line-height:1.65}
     --ink:#fbfaf8;
     --wash:#2a2826;
     --line:color-mix(in srgb,#e7e3dd 28%,#2f2d2b);
-    --tint:color-mix(in srgb,#e2620e 16%,#2f2d2b);
+    --tint:color-mix(in srgb,#e2620e 26%,#2f2d2b);
+    --result:color-mix(in srgb,#e2620e 48%,#2f2d2b);
   }
   .next,.tools button{
     background:#2a2826;
@@ -647,7 +651,9 @@ footer{line-height:1.65}
     --coal:#2f2d2b;
     --wash:#f5f3ef;
     --line:#e7e3dd;
-    --tint:#fcefe5;
+    --tint:#fbdfca;
+    --result:#f7c49b;
+    --result-head:#c04f08;
     --accent:#e2620e;
     --muted:color-mix(in srgb,#2a2826 78%,#fbfaf8);
     --previous:color-mix(in srgb,#2a2826 65%,#fbfaf8);
@@ -898,9 +904,15 @@ footer{line-height:1.65}
 .panel .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .panel .checks label{display:flex;gap:8px;align-items:center;min-height:36px;font-size:15px}
 .panel summary{cursor:pointer;font-weight:700;padding:8px 0}
+.squat-note{margin-top:16px;padding:12px 14px;background:var(--wash);border-left:4px solid var(--accent)}
+.squat-note h3{margin:0 0 4px}
+.squat-note h3 span{display:inline-block;margin-right:8px;padding:0 8px;background:var(--result-head);color:#fff;font-size:.85em}
+.squat-note p{margin:0}
+#squatNoteLabel[hidden]{display:none}
+.panel textarea[name=squatNote]{min-height:6.4em}
 .empty{background:var(--paper);max-width:960px;margin:auto;padding:40px}
 @media (max-width:560px){.panel .fields{grid-template-columns:minmax(0,1fr)}.panel{padding:16px}}
-@media print{.panel{display:none!important}.page p,.page li{max-width:none;text-wrap:wrap;word-break:normal}.measure tbody th small{white-space:nowrap}.page.sparse{justify-content:flex-start;gap:7.04mm}.page.sparse .next{margin-top:auto}/* 写真は固定の枠に入れる（Safariが次の紙へ動かすのを防ぐ） */.shot,.photo.crop{position:relative;height:73.9mm}.shot{margin:.5mm auto}.shot svg,.photo.crop svg{position:absolute!important;inset:0;width:100%!important;height:100%!important;max-height:none;margin:0!important}}
+@media print{.squat-note{margin-top:2.6mm;padding:1.8mm 2.6mm;border-left-width:1mm}.with-gait .measure tbody th,.with-gait .measure td{padding-block:.95mm!important}.with-gait .motion .gait-title{margin-top:1.6mm}.with-gait .photo.crop{height:66mm!important}.with-gait .next{padding-block:1.5mm}.with-gait .squat-note{margin-top:1.8mm;padding-block:1.2mm}.with-gait .work{margin-top:1.4mm;row-gap:1.2mm}.with-gait .section-title{margin-bottom:1mm}.squat-note h3{margin-bottom:.6mm}.squat-note p{line-height:1.45}.panel{display:none!important}.page p,.page li{max-width:none;text-wrap:wrap;word-break:normal}.measure tbody th small{white-space:nowrap}.page.sparse{justify-content:flex-start;gap:7.04mm}.page.sparse .next{margin-top:auto}/* 写真は固定の枠に入れる（Safariが次の紙へ動かすのを防ぐ） */.shot,.photo.crop{position:relative;height:73.9mm}.shot{margin:.5mm auto}.shot svg,.photo.crop svg{position:absolute!important;inset:0;width:100%!important;height:100%!important;max-height:none;margin:0!important}}
 </style>
 </head>
 <body>
@@ -912,7 +924,7 @@ footer{line-height:1.65}
   <h2>印刷の前に確かめる</h2>
   <p class="minor">線がずれていたら、下の写真の白い点を指やマウスで動かしてください。角度も自動で直ります。書いた内容はどこにも保存されません。</p>
   <p id="prevWarn" hidden style="margin-top:10px;padding:10px 12px;background:var(--tint);font-weight:700">前回の結果は、担当者が点を確かめていない数値です。点の置き方のちがいだけで「良くなった」ように見えることがあるので、そのままお客様に伝えないでください。</p>
-  <p class="minor" style="margin-top:10px"><b>見出し・ひとこと・良いところ・整えたいところ・姿勢タイプは、測った角度から自動で出しています。</b>点を動かすと一緒に変わります。書きかえた欄は、そのまま残ります。
+  <p class="minor" style="margin-top:10px"><b>見出し・ひとこと・良いところ・整えたいところ・しゃがみ込みの考察・姿勢タイプは、測った角度から自動で出しています。</b>点を動かすと一緒に変わります。書きかえた欄は、そのまま残ります。
     <button type="button" id="resetAuto" hidden style="min-height:36px;padding:4px 12px;margin-top:6px">自動の文章に戻す</button></p>
   <div class="fields">
     <label>お名前<input name="name"></label>
@@ -921,6 +933,7 @@ footer{line-height:1.65}
     <label class="wide">お客様へのひとこと<textarea name="summary"></textarea></label>
     <label>良くなったところ・良いところ（1行に1つ）<textarea name="goods"></textarea></label>
     <label>これから整えたいところ（1行に1つ）<textarea name="cares"></textarea></label>
+    <label class="wide" id="squatNoteLabel">しゃがみ込みの考察（1行目が見出し）<textarea name="squatNote"></textarea></label>
     <label>姿勢タイプ（自動で選ばれます。変えられます）<select name="type"><option value="">載せない</option></select></label>
     <label>次に測る時期<input name="nextDate"></label>
     <fieldset class="wide checks"><legend>載せる運動（いまは仮の4つ）</legend><div id="exChecks"></div></fieldset>
@@ -1081,7 +1094,37 @@ const TEXT = {
   "今日の測定で、今の体の様子を数字で確かめられました",
   "今日の記録が、次回と見比べる目安になりました",
   "これから整えたいところが、具体的に見えてきました"
- ]
+ ],
+ "squat": {
+  "hip": {
+   "title": "股関節を深く曲げるしゃがみ方",
+   "text": "いちばん深くしゃがんだときも、すねはあまり前に傾かず、お尻が低い位置まで下がっています。股関節をよく曲げることで、深くしゃがめているようです。"
+  },
+  "hipLean": {
+   "title": "上半身を前に傾けてバランスを取る",
+   "text": "すねはあまり前に傾かず、股関節から上半身を大きく前に倒して、バランスを取っているようです。すねを少し前に傾けると、上半身を起こしやすくなることがあります。"
+  },
+  "knee": {
+   "title": "ひざを前に出すしゃがみ方",
+   "text": "上半身を起こしたまま、すねを大きく前に傾けて、ひざを前に出してしゃがむ傾向があります。お尻を少し後ろに引く動きも加えると、股関節も使いやすくなることがあります。"
+  },
+  "both": {
+   "title": "股関節とひざと足首を使うしゃがみ方",
+   "text": "すねと上半身がどちらもほどよく前に傾き、お尻を低い位置まで下げて深くしゃがめています。股関節とひざ、足首がそれぞれに動きを分担しているようです。"
+  },
+  "lean": {
+   "title": "体全体を前に寄せるしゃがみ方",
+   "text": "すねも上半身も大きく前に傾き、体全体を前に寄せてしゃがむ傾向があります。次は、かかとからつま先まで、足裏全体に体重をのせるつもりでしゃがんでみましょう。"
+  },
+  "shallow": {
+   "title": "浅めの位置で止まるしゃがみ方",
+   "text": "今回は浅めの位置で止まっているため、体の使い方の特徴はまだはっきりとわかりません。まずは、いすに座るように、お尻をゆっくり後ろに引いてみましょう。"
+  },
+  "middle": {
+   "title": "ほどよい深さのしゃがみ方",
+   "text": "今回のしゃがみ込みは中くらいの深さで、すねと上半身の傾きに目立ったかたよりはありません。余裕があれば、無理のない範囲で少しずつ深くしゃがんでみましょう。"
+  }
+ }
 };
 /* TEXT-END */
 const TYPE_TEXT = Object.fromEntries(Object.entries(TEXT.types || {}).map(([k, t]) => [k, { ...t, chain: CHAINS[k].map(([b, s, hit]) => ({ b, s, hit: !!hit })) }]));
@@ -1094,15 +1137,28 @@ const TYPE_TEXT = Object.fromEntries(Object.entries(TEXT.types || {}).map(([k, t
 const LIMITS = {
   neck: { good: 8, care: 12 },          // 首の前への出かた（°）
   trunk: { good: 3, care: 5 },          // 上半身の傾き（前後どちらも・°）
-  leg: { good: 4, care: 6 },            // 脚の傾き（前後どちらも・°）
+  // 股関節はふつうの立ち方でもくるぶしより少し前（4〜6°くらい）に来るので、広めにとる
+  leg: { good: 6, care: 8 },            // 脚の傾き（前後どちらも・°）
   squatDepth: { good: 10, care: 25 },   // 太ももの角度（小さいほど深い・°）
   squatTrunk: { good: 45, care: 55 },   // しゃがんだときの上半身の倒れ（°）
   gait: { good: 5, care: 10 },          // 左右のリズムの差（100%からの差）
   pelvis: { back: 5, front: 15 },       // カルテの骨盤の傾き（入っているときだけ使う・°）
+  shin: { small: 30, big: 40 },          // しゃがんだときのすねの倒れ（°）。小さい＝股関節寄り、大きい＝ひざ寄り
   change: 5,                            // 前回とくらべて「良くなった」と言う最小の差
 };
 /** 仮の体組成（カルテとつながるまで）。担当者が書きかえた欄は「仮」が外れる */
 const DUMMY_SECA = { muscle: [20.8, 21.4], fat: [31.2, 29.6], phase: [4.6, 4.8] };
+
+/** しゃがみ方の考察：深さ・上半身・すねの組み合わせから1つ選ぶ */
+function squatPattern(depth, trunk, shin) {
+  if (depth === null || trunk === null || shin === null) return '';
+  const { squatDepth: D, squatTrunk: T, shin: S } = LIMITS;
+  if (depth >= D.care) return 'shallow';                                        // 浅いときは使い方を読まない
+  if (trunk >= T.care) return shin < (S.small + S.big) / 2 ? 'hipLean' : 'lean';
+  if (shin >= S.big && trunk <= T.good) return 'knee';
+  if (depth <= D.good) return shin <= S.small ? 'hip' : 'both';
+  return 'middle';
+}
 
 function analyze(now, prev, pelvis) {
   const get = (o, kind, key) => { const v = o[kind] && o[kind].metrics[key]; return v === null || v === undefined || Number.isNaN(Number(v)) ? null : Number(v); };
@@ -1155,7 +1211,9 @@ function analyze(now, prev, pelvis) {
   // 必ず3つ：基準を超えた項目 → 少し気になる項目 → 今の良い状態を続ける提案 → どの日でも使える提案
   const fix = [...cares.map(x => TEXT.cares[x.t]), ...near.map(x => TEXT.caresNear[x.k])];
   const care = [...fix, ...keep.map(x => TEXT.caresKeep[x.k]), ...TEXT.caresFill].slice(0, 3);
+  const sp = squatPattern(a.squatDepth, a.squatTrunk, get(now, 'squat', 'shinLeanAtDeepestDeg'));
   return {
+    squatNote: sp ? `${TEXT.squat[sp].title}\n${TEXT.squat[sp].text}` : '',
     type, improved: improved.length > 0, keeping: fix.length < 3,
     headline: improved.length ? `前回より、${TEXT.headlineImproved[improved[0].k]}` : t.headline,
     summary: t.summary,
@@ -1374,8 +1432,9 @@ function extraRows(group) {
 function applyAuto() {
   const p = val('pelvis_now');
   auto = analyze(D.now, D.prev, p === '' ? null : Number(p));
-  for (const k of ['headline', 'summary', 'goods', 'cares', 'type']) if (!edited.has(k)) form.elements[k].value = auto[k];
+  for (const k of ['headline', 'summary', 'goods', 'cares', 'type', 'squatNote']) if (!edited.has(k)) form.elements[k].value = auto[k];
   $('resetAuto').hidden = !edited.size;
+  $('squatNoteLabel').hidden = !D.now.squat;
 }
 
 function render() {
@@ -1401,6 +1460,8 @@ function render() {
   const seca = extraRows('seca');
   const goods = lines('goods'), cares = lines('cares');
   const goodsTitle = auto.improved ? '良くなったところ・良いところ' : '良いところ';
+  const [noteTitle, ...noteText] = squat.length ? lines('squatNote') : [];
+  const note = noteTitle ? `<div class="squat-note"><h3><span>考察</span>${esc(noteTitle)}</h3><p>${esc(noteText.join(''))}</p></div>` : '';
   const ex = EXERCISES.filter((_, i) => form.elements['ex' + i].checked);
 
   const type = TYPES.find(t => t.key === val('type'));
@@ -1423,7 +1484,6 @@ function render() {
       <figcaption class="figure-title"><b>${label}</b> <time>${esc(jaDate((when === 'now' ? now : prev).stand.recordedAt))}</time></figcaption>
       <div class="shot">${photoSvg(pic, 'stand', when, label + 'の横から見た姿勢')}</div></figure>`;
   };
-  const sq = now.squat && now.squat.metrics;
 
   $('printBtn').disabled = !form.elements.checked.checked;
   $('printNote').textContent = form.elements.checked.checked ? '' : '点の位置を確かめて、チェックを入れると印刷できます。';
@@ -1451,15 +1511,14 @@ function render() {
           ${tt.tendency ? `<h3 class="tendency-title">こんなこと、ありませんか？</h3>${list(tt.tendency)}` : ''}</div>
       </div></section>` : ''}
   </div>
-  <div class="page page-two${full2 ? '' : ' sparse'}">
+  <div class="page page-two${full2 ? '' : ' sparse'}${gait.length && squat.length ? ' with-gait' : ''}">
     ${head('動きのチェックとこれからの運動', 2)}
     ${squat.length || gait.length ? `<section class="section"><h2 class="section-title">${[squat.length && 'しゃがみ込み', gait.length && '歩き方'].filter(Boolean).join('と')}</h2>
       <div class="grid motion">
-        ${pics.squat.now ? `<figure><div class="photo crop">${photoSvg(pics.squat.now, 'squat', 'now', 'いちばん深くしゃがんだところ')}</div>
-          <figcaption class="tags"><b>上半身 ${Math.round(sq.trunkLeanAtDeepestDeg)}°</b><b>太もも ${sq.deepestThighDeg > 0 ? '+' : ''}${Math.round(sq.deepestThighDeg)}°</b><b>すね ${Math.round(sq.shinLeanAtDeepestDeg)}°</b></figcaption></figure>` : ''}
-        <div>${squat.length ? `<h3>しゃがみ込み（いちばん深いところ）</h3>${table(squat, 'しゃがみ込み')}` : ''}
+        ${pics.squat.now ? `<figure><div class="photo crop">${photoSvg(pics.squat.now, 'squat', 'now', 'いちばん深くしゃがんだところ')}</div></figure>` : ''}
+        <div>${squat.length ? `<h3>しゃがみ込み（いちばん深いところ）</h3>${table(squat, 'しゃがみ込み')}${gait.length ? '' : note}` : ''}
           ${gait.length ? `<h3 class="gait-title">歩き方</h3>${table(gait, '歩き方')}` : ''}</div>
-      </div></section>` : ''}
+      </div>${gait.length ? note : ''}</section>` : ''}
     ${seca.length ? `<section class="section seca"><h2 class="section-title">体組成（seca）</h2>${table(seca, '体組成')}</section>` : ''}
     ${ex.length ? `<section class="section"><h2 class="section-title">まずはこの${ex.length}つから</h2><p>毎日5〜10分を目安に。<b>（運動の内容は仮です）</b></p>
       <div class="grid work">${ex.map(e => `<article class="exercise"><div class="qr">QR<br>動画</div><div><h3>${esc(e.name)}</h3><p>${esc(e.why)}</p><span class="dose">${esc(e.dose)}</span></div></article>`).join('')}</div></section>` : ''}
@@ -1501,7 +1560,7 @@ $('exChecks').innerHTML = EXERCISES.map((e, i) => `<label><input type="checkbox"
 $('extraFields').innerHTML = EXTRA.map(x => `<fieldset><legend>${esc(x.name)}（${esc(x.unit)}）</legend><div class="two"><input name="${x.key}_prev" type="number" step="0.1" placeholder="前回" aria-label="${esc(x.name)} 前回"><input name="${x.key}_now" type="number" step="0.1" placeholder="今回" aria-label="${esc(x.name)} 今回"></div></fieldset>`).join('');
 form.addEventListener('input', e => {
   if (!D) return;
-  if (['headline','summary','goods','cares','type'].includes(e.target.name)) edited.add(e.target.name);
+  if (['headline','summary','goods','cares','type','squatNote'].includes(e.target.name)) edited.add(e.target.name);
   const seca = /^(muscle|fat|phase)_/.exec(e.target.name || '');
   if (seca) { // 本物の数値を入れたら「仮」を外し、もう片方の仮の数値は消す
     for (const w of ['_now', '_prev']) { const el = form.elements[seca[1] + w]; if (el !== e.target && el.dataset.dummy) el.value = ''; delete el.dataset.dummy; }
